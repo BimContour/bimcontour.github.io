@@ -1,6 +1,6 @@
 # BimContour — organization portal
 
-Public source of <https://bimcontour.github.io/>: a bilingual (RU / EN) overview of every open-source project in the [BimContour](https://github.com/BimContour) organization.
+Public source of <https://bimcontour.github.io/>: a bilingual (RU / EN) overview of eight engineering projects in the [BimContour](https://github.com/BimContour) organization.
 
 The portal is a zero-dependency static site generated with Node.js. Each project has:
 
@@ -20,9 +20,8 @@ The portal is a zero-dependency static site generated with Node.js. Each project
 | BimContour Revit Template | [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template) | [bimcontour.github.io/projects/bimcontour-revit-template](https://bimcontour.github.io/projects/bimcontour-revit-template/) |
 | BimContour MCP | part of [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template/tree/main/src/BimContour.Revit.Mcp) | [bimcontour.github.io/projects/mcp](https://bimcontour.github.io/projects/mcp/) |
 | BimContour Viewer 3D | [bim-viewer](https://github.com/BimContour/bim-viewer) | [bimcontour.github.io/projects/bim-viewer](https://bimcontour.github.io/projects/bim-viewer/) |
-| Plugin catalogue website | [bimcontour-site](https://github.com/BimContour/bimcontour-site) | [bimcontour.github.io/projects/bimcontour-site](https://bimcontour.github.io/projects/bimcontour-site/) |
 
-Existing project websites remain the official destinations: [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) and [the BimContour BI website](https://bimcontour.github.io/bimcontour-bi/). Every project review on this portal links to them where relevant.
+The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and links to [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) only as an official destination for the plugins. Existing project websites, including [the BimContour BI website](https://bimcontour.github.io/bimcontour-bi/), remain linked from the relevant reviews.
 
 ## Local development
 
@@ -40,7 +39,7 @@ The preview server is `scripts/serve.mjs`; pass a directory or port if needed: `
 
 | Path | Purpose |
 |---|---|
-| `src/content.mjs` | Single source of truth: groups, all nine project records, and every RU / EN interface string |
+| `src/content.mjs` | Single source of truth: groups, all eight project records, and every RU / EN interface string |
 | `scripts/build.mjs` | Dependency-free generator: HTML templates, icons, home page, project pages, sitemap, robots.txt, 404 |
 | `src/styles.css` | Responsive design system for the portal |
 | `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG |

@@ -26,7 +26,6 @@ const expectedSlugs = [
   'bimcontour-revit-template',
   'mcp',
   'bim-viewer',
-  'bimcontour-site',
 ];
 
 const palette = [];
@@ -49,11 +48,13 @@ function allHtmlFiles(directory = DIST) {
   return files;
 }
 
-test('content model covers nine projects in four groups with complete localisations', () => {
+test('content model covers eight projects in three groups with complete localisations', () => {
   assert.deepEqual(projects.map((project) => project.slug), expectedSlugs);
   assert.equal(new Set(projects.map((project) => project.slug)).size, projects.length);
-  assert.deepEqual(groups.map((group) => group.id), ['analytics', 'revit', 'viewer', 'web']);
-  assert.equal(projectBySlug.size, 9);
+  assert.deepEqual(groups.map((group) => group.id), ['analytics', 'revit', 'viewer']);
+  assert.equal(projectBySlug.size, 8);
+  assert.equal(projectBySlug.has('bimcontour-site'), false);
+  assert.equal(groups.some((group) => group.id === 'web'), false);
 
   for (const project of projects) {
     assert.ok(groups.some((group) => group.id === project.group), `${project.slug}: unknown group`);
@@ -80,7 +81,7 @@ test('content model covers nine projects in four groups with complete localisati
     }
   }
   for (const lang of LANGS) {
-    assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '9') !== undefined, true);
+    assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '8') !== undefined, true);
     assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '18') !== undefined, true);
     assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '101') !== undefined, true);
   }
@@ -102,7 +103,9 @@ test('MCP points to its real home inside Revit Template and carries the safety w
 });
 
 test('expected static routes and assets are generated', () => {
-  assert.equal(allHtmlFiles().length, 21, '20 indexable pages plus 404.html');
+  assert.equal(allHtmlFiles().length, 19, '18 indexable pages plus 404.html');
+  assert.equal(fs.existsSync(path.join(DIST, 'projects', 'bimcontour-site')), false);
+  assert.equal(fs.existsSync(path.join(DIST, 'en', 'projects', 'bimcontour-site')), false);
   for (const [route] of palette) {
     const relative = route === '/' ? 'index.html' : `${route.slice(1)}index.html`;
     assert.ok(fs.existsSync(path.join(DIST, relative)), `missing ${relative}`);
@@ -126,9 +129,10 @@ test('home page in both languages links every project to its web review and sour
     assert.match(html, new RegExp(`<html lang="${t.htmlLang}">`));
     assert.ok(html.includes(`<title>${escapeHtml(t.metaHomeTitle)}</title>`));
     assert.ok(html.includes(`rel="canonical" href="${SITE_ORIGIN}${lang === 'ru' ? '/' : '/en/'}"`));
-    assert.equal((html.match(/class="project-card /g) || []).length, 9);
-    assert.equal((html.match(/class="card-link card-link--overview"/g) || []).length, 9);
-    assert.equal((html.match(/class="card-link card-link--source"/g) || []).length, 9);
+    assert.equal((html.match(/class="project-card /g) || []).length, 8);
+    assert.equal((html.match(/class="card-link card-link--overview"/g) || []).length, 8);
+    assert.equal((html.match(/class="card-link card-link--source"/g) || []).length, 8);
+    assert.equal(html.includes('projects/bimcontour-site/'), false, `${lang}: the catalogue must not be listed as a project`);
     for (const project of projects) {
       const href = `/${lang === 'en' ? 'en/' : ''}projects/${project.slug}/`;
       assert.ok(html.includes(`href="${href}"`), `${lang}: no overview link for ${project.slug}`);
@@ -141,13 +145,20 @@ test('home page in both languages links every project to its web review and sour
     assert.ok(html.includes('application/ld+json'));
     assert.ok(!html.includes('[object Object]'));
     assert.ok(!html.includes('undefined'));
+    assert.equal(html.includes('Веб-экосистема'), false);
+    assert.equal(html.includes('Точки входа'), false);
+    assert.equal(html.includes('Web ecosystem'), false);
+    assert.equal(html.includes('Entry points'), false);
+    assert.equal(html.includes('04 ·'), false);
   }
   const ru = read('index.html');
   assert.ok(ru.includes('Веб-обзор'));
-  assert.ok(ru.includes('Девять проектов одной открытой экосистемы'));
+  assert.ok(ru.includes('Восемь проектов одной открытой экосистемы'));
+  assert.ok(ru.includes('8 проектов · один контур'));
   const en = read('en/index.html');
   assert.ok(en.includes('Web review'));
-  assert.ok(en.includes('Nine projects, one open ecosystem'));
+  assert.ok(en.includes('Eight projects, one open ecosystem'));
+  assert.ok(en.includes('8 projects · one contour'));
 });
 
 test('every project has a complete bilingual web review with metadata and actions', () => {
@@ -238,14 +249,14 @@ test('all internal href and src references resolve to generated files', () => {
       checked += 1;
     }
   }
-  assert.ok(checked > 300, `expected a thorough link check, checked ${checked}`);
+  assert.ok(checked > 250, `expected a thorough link check, checked ${checked}`);
 });
 
 test('sitemap, robots.txt, canonical URLs and 404 are consistent', () => {
   const sitemap = read('sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replaceAll('&amp;', '&'));
-  assert.equal(locs.length, 20);
-  assert.equal(new Set(locs).size, 20);
+  assert.equal(locs.length, 18);
+  assert.equal(new Set(locs).size, 18);
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${SITE_ORIGIN}/`));

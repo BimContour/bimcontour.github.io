@@ -58,13 +58,13 @@
   <!-- Headline -->
   <text x="76" y="262" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2.8">Открытый BIM-контур:</text>
   <text x="76" y="355" fill="url(#titleAccent)" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800" letter-spacing="-2.8">от модели до отчёта и 3D</text>
-  <text x="79" y="426" fill="#a9bddb" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="400">Плагины Revit · BIM-аналитика · Viewer · MCP · шаблоны и веб</text>
+  <text x="79" y="426" fill="#a9bddb" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="400">Плагины Revit · BIM-аналитика · Viewer 3D · MCP · шаблоны Revit</text>
 
   <!-- Stats strip -->
   <g transform="translate(76 493)">
     <g>
       <rect width="264" height="66" rx="15" fill="#ffffff" fill-opacity="0.065" stroke="#9ec1ff" stroke-opacity="0.2"/>
-      <text x="22" y="30" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="750">9 проектов</text>
+      <text x="22" y="30" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="750">8 проектов</text>
       <text x="22" y="51" fill="#88a2ca" font-family="Segoe UI, Arial, sans-serif" font-size="15">одна открытая экосистема</text>
     </g>
     <g transform="translate(280 0)">

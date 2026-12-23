@@ -39,16 +39,6 @@ export const groups = [
       'An open BIM geometry viewer for the browser that works standalone and inside BimContour BI.',
     ),
   },
-  {
-    id: 'web',
-    icon: 'globe',
-    name: L('Веб-экосистема', 'Web ecosystem'),
-    short: L('Точки входа', 'Entry points'),
-    lead: L(
-      'Публичные точки входа: каталог инструментов, ссылки на релизы и единый обзор всех проектов организации.',
-      'Public entry points: the tool catalogue, release links, and this single overview of every organization project.',
-    ),
-  },
 ];
 
 export const projects = [
@@ -396,7 +386,7 @@ export const projects = [
     ],
     repo: 'https://github.com/BimContour/bimcontour-revit-plugins',
     repoLabel: 'BimContour/bimcontour-revit-plugins',
-    related: ['bimcontour-revit-template', 'mcp', 'bimcontour-site'],
+    related: ['bimcontour-revit-template', 'mcp'],
   },
   {
     slug: 'bimcontour-revit-template',
@@ -605,72 +595,6 @@ export const projects = [
     repoLabel: 'BimContour/bim-viewer',
     related: ['bimcontour-storage', 'bimcontour-bi'],
   },
-  {
-    slug: 'bimcontour-site',
-    group: 'web',
-    icon: 'globe',
-    name: L('Сайт-каталог плагинов', 'Plugin catalogue website'),
-    tagline: L(
-      'Публичный каталог 18 открытых плагинов для Revit — на русском и английском.',
-      'The public catalogue of 18 open Revit plugins, in Russian and English.',
-    ),
-    summary: L(
-      'Статический сайт на Astro: описания инструментов, страницы плагинов, ссылки на релизы и контакты разработчика.',
-      'A static Astro site with tool descriptions, plugin pages, release links, and the developer’s contacts.',
-    ),
-    overview: [
-      L(
-        'BimContour Site — публичный статический сайт открытых плагинов BimContour для Autodesk Revit. Он показывает каталог из 18 инструментов на русском и английском, отдельные страницы с возможностями и сценариями, а действия скачивания ведут к GitHub Releases репозитория плагинов.',
-        'BimContour Site is the public static website for BimContour’s open Autodesk Revit plugins. It presents 18 tools in Russian and English, individual pages with capabilities and usage scenarios, and download actions that lead to the plugin repository’s GitHub Releases.',
-      ),
-      L(
-        'У сайта нет серверной части, базы данных и пользовательских данных: все страницы предварительно генерируются Astro, а GitHub Actions проверяет сборку и публикует её на GitHub Pages. Это официальная веб-витрина плагинов и часть веб-контура организации.',
-        'The site has no backend, database, or user data: Astro prerenders every page, and GitHub Actions checks the build and deploys it to GitHub Pages. It is the official web showcase for the plugins and part of the organization’s web presence.',
-      ),
-    ],
-    highlights: [
-      L(
-        'Русская и английская версии каталога и страниц плагинов.',
-        'Russian and English versions of the catalogue and plugin pages.',
-      ),
-      L(
-        '18 карточек: классификация и спецификации, параметры, проверка и экспертиза, сопровождение модели, моделирование.',
-        '18 cards across classification and schedules, parameters and data, validation and review, model care, and modelling.',
-      ),
-      L(
-        'Кнопки скачивания и ссылки на релизы ведут в BimContour/bimcontour-revit-plugins.',
-        'Download buttons and release links lead to BimContour/bimcontour-revit-plugins.',
-      ),
-      L(
-        'Статическая генерация Astro 7, собственный CSS, без backend и runtime-данных.',
-        'Astro 7 static generation and custom CSS, with no backend or runtime data.',
-      ),
-      L(
-        'CI проверяет типы и сборку; deploy-workflow публикует dist/ на GitHub Pages.',
-        'CI verifies types and the build; the deploy workflow publishes dist/ to GitHub Pages.',
-      ),
-    ],
-    chips: [L('Astro 7', 'Astro 7'), L('RU / EN', 'RU / EN'), L('GitHub Pages', 'GitHub Pages')],
-    stack: 'Astro 7 · TypeScript · @mdi/js · pnpm 11.28.5 · Node.js 22+',
-    quickstart: {
-      title: L('Локальная разработка', 'Local development'),
-      intro: L('Нужны Node.js 22+ и corepack.', 'Requires Node.js 22+ and corepack.'),
-      code: 'corepack pnpm install\ncorepack pnpm dev\ncorepack pnpm build',
-      note: L(
-        'Dev-сервер: http://localhost:4321/bimcontour-site/. Production-сборка выводится в dist/.',
-        'The dev server runs at http://localhost:4321/bimcontour-site/. The production build is written to dist/.',
-      ),
-    },
-    official: [
-      {
-        label: L('Открыть сайт-каталог', 'Open the catalogue website'),
-        url: 'https://bimcontour.github.io/bimcontour-site/',
-      },
-    ],
-    repo: 'https://github.com/BimContour/bimcontour-site',
-    repoLabel: 'BimContour/bimcontour-site',
-    related: ['bimcontour-revit-plugins'],
-  },
 ];
 
 export const ui = {
@@ -688,7 +612,7 @@ export const ui = {
     githubOrgAria: 'BimContour на GitHub',
     metaHomeTitle: 'BimContour — проекты открытой BIM-экосистемы',
     metaHomeDesc:
-      'Обзор всех проектов BimContour: плагины для Autodesk Revit, BimContour BI, Exporter, Storage, Viewer 3D, Revit Template, MCP и сайт-каталог. Исходный код и веб-обзоры каждого проекта.',
+      'Обзор проектов BimContour: плагины для Autodesk Revit, BimContour BI, Exporter, Storage, Viewer 3D, Revit Template и MCP. Исходный код и веб-обзоры каждого проекта.',
     hero: {
       eyebrow: 'BimContour · обзор проектов организации',
       titleLine1: 'От модели Revit',
@@ -698,13 +622,13 @@ export const ui = {
       primary: 'Смотреть проекты',
       secondary: 'Как всё связано',
       stats: [
-        { value: '9', label: 'проектов организации' },
+        { value: '8', label: 'проектов организации' },
         { value: '18', label: 'плагинов в каталоге' },
         { value: '101', label: 'инструмент ядра MCP' },
         { value: 'MIT', label: 'открытый код каждого проекта' },
       ],
       orbitBrand: 'BimContour',
-      orbitCaption: '9 проектов · один контур',
+      orbitCaption: '8 проектов · один контур',
       orbitTop: { name: 'Revit Plugins', meta: '18 плагинов' },
       orbitRight: { name: 'BimContour BI', meta: 'отчёты и позиции' },
       orbitBottom: { name: 'Viewer 3D', meta: 'геометрия модели' },
@@ -712,7 +636,7 @@ export const ui = {
     },
     projects: {
       kicker: 'Каталог проектов',
-      title: 'Девять проектов одной открытой экосистемы',
+      title: 'Восемь проектов одной открытой экосистемы',
       lead:
         'Каждый проект решает свою задачу и открыт для изучения. У каждого есть подробный веб-обзор на этом портале и ссылка на исходный код в GitHub.',
     },
@@ -756,13 +680,6 @@ export const ui = {
             { slug: 'bi-platform', label: 'BI Platform' },
             { slug: 'bimcontour-bi', label: 'BimContour BI' },
           ],
-        },
-        {
-          label: 'Веб-контур',
-          title: 'Каталог ведёт к релизам',
-          text:
-            'Сайт-каталог показывает 18 плагинов и их возможности, а кнопки скачивания ведут в GitHub Releases. Этот портал служит верхней точкой входа и оглавлением всей экосистемы.',
-          links: [{ slug: 'bimcontour-site', label: 'Сайт-каталог' }],
         },
       ],
     },
@@ -859,7 +776,7 @@ export const ui = {
     githubOrgAria: 'BimContour on GitHub',
     metaHomeTitle: 'BimContour — projects of an open BIM ecosystem',
     metaHomeDesc:
-      'An overview of every BimContour project: Autodesk Revit plugins, BimContour BI, Exporter, Storage, Viewer 3D, Revit Template, MCP, and the catalogue website. Source code and web reviews for each project.',
+      'An overview of BimContour projects: Autodesk Revit plugins, BimContour BI, Exporter, Storage, Viewer 3D, Revit Template, and MCP. Source code and web reviews for each project.',
     hero: {
       eyebrow: 'BimContour · organization project overview',
       titleLine1: 'From a Revit model',
@@ -869,13 +786,13 @@ export const ui = {
       primary: 'Explore projects',
       secondary: 'How it fits together',
       stats: [
-        { value: '9', label: 'organization projects' },
+        { value: '8', label: 'organization projects' },
         { value: '18', label: 'plugins in the catalogue' },
         { value: '101', label: 'tools in the MCP command core' },
         { value: 'MIT', label: 'open-source licence across projects' },
       ],
       orbitBrand: 'BimContour',
-      orbitCaption: '9 projects · one contour',
+      orbitCaption: '8 projects · one contour',
       orbitTop: { name: 'Revit Plugins', meta: '18 plugins' },
       orbitRight: { name: 'BimContour BI', meta: 'reports and items' },
       orbitBottom: { name: 'Viewer 3D', meta: 'model geometry' },
@@ -883,7 +800,7 @@ export const ui = {
     },
     projects: {
       kicker: 'Project catalogue',
-      title: 'Nine projects, one open ecosystem',
+      title: 'Eight projects, one open ecosystem',
       lead:
         'Every project solves a distinct problem and is open to explore. Each has a detailed web review on this portal and a link to its source code on GitHub.',
     },
@@ -927,13 +844,6 @@ export const ui = {
             { slug: 'bi-platform', label: 'BI Platform' },
             { slug: 'bimcontour-bi', label: 'BimContour BI' },
           ],
-        },
-        {
-          label: 'Web presence',
-          title: 'A catalogue that leads to releases',
-          text:
-            'The catalogue website presents the 18 plugins and their capabilities, while download buttons lead to GitHub Releases. This portal is the top-level entry point and the map of the whole ecosystem.',
-          links: [{ slug: 'bimcontour-site', label: 'Catalogue website' }],
         },
       ],
     },
