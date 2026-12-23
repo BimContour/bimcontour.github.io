@@ -1,5 +1,5 @@
-// Единый источник содержания портала. RU — основной язык, EN — полный перевод.
-// Проект без отдельного репозитория (MCP) ссылается на исходники в составе Revit Template.
+// Single source of truth for portal content. RU is the primary locale, EN is the full translation.
+// A project without a separate repository (MCP) links to its sources inside Revit Template.
 
 const L = (ru, en) => ({ ru, en });
 

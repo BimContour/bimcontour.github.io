@@ -37,6 +37,8 @@ The preview server is `scripts/serve.mjs`; pass a directory or port if needed: `
 
 ## Editing the portal
 
+Repository documentation, code comments, and commit messages are written in English, following the organization’s contributing guidelines. Russian copy under `src/content.mjs` is product localization for the Russian version of the public website, not repository prose.
+
 | Path | Purpose |
 |---|---|
 | `src/content.mjs` | Single source of truth: groups, all eight project records, and every RU / EN interface string |
