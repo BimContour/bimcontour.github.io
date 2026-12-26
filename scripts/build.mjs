@@ -23,7 +23,7 @@ import {
   revitPluginGroups,
   revitPlugins,
 } from '../src/revit-plugins.mjs';
-import { revitPluginVideos } from '../src/revit-plugin-extras.mjs';
+import { revitPluginScreenshots, revitPluginVideos } from '../src/revit-plugin-extras.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -704,6 +704,44 @@ function pluginPageBody(plugin, lang, t) {
           <p>${escapeHtml(vids.emptyText)}</p>
           <a class="btn--text video-empty__action" href="#feedback">${escapeHtml(vids.suggestAction)} ${icon('arrow-right', 15)}</a>
         </div>`;
+  const sc = c.screenshots;
+  const screenshots = revitPluginScreenshots[plugin.slug] ?? [];
+  const screenshotItems = screenshots
+    .map((shot) => {
+      if (typeof shot?.src !== 'string' || !shot.src.startsWith('/assets/plugin-shots/')) {
+        throw new Error(`${plugin.slug}: screenshot must reference /assets/plugin-shots/`);
+      }
+      const assetFile = path.join(SRC, shot.src.replace(/^\/assets\//, 'assets/'));
+      if (!fs.existsSync(assetFile)) throw new Error(`${plugin.slug}: missing screenshot ${shot.src}`);
+      if (!Number.isInteger(shot.width) || !Number.isInteger(shot.height) || shot.width <= 0 || shot.height <= 0) {
+        throw new Error(`${plugin.slug}: invalid screenshot dimensions for ${shot.src}`);
+      }
+      const caption = shot.caption?.[lang] ?? shot.caption?.ru;
+      if (!caption) throw new Error(`${plugin.slug}: screenshot caption is missing for ${shot.src}`);
+      const href = escapeHtml(shot.src);
+      return `<figure class="manual-shot">
+              <a class="manual-shot__link" href="${href}" ${externalAttrs} aria-label="${escapeHtml(`${sc.openFull}: ${caption}`)}"><img src="${href}" width="${shot.width}" height="${shot.height}" alt="${escapeHtml(caption)}" loading="lazy" decoding="async"></a>
+              <figcaption><span class="manual-shot__caption">${escapeHtml(caption)}</span><a class="manual-shot__open" href="${href}" ${externalAttrs}>${pluginIcon('magnify-plus-outline', 16)} ${escapeHtml(sc.openFull)}</a></figcaption>
+            </figure>`;
+    })
+    .join('\n            ');
+  const screenshotsContent = screenshotItems
+    ? `<section class="manual-gallery" aria-labelledby="manual-screenshots-title">
+            <p class="manual-gallery__kicker">${pluginIcon('image-multiple-outline', 18)}<span>${escapeHtml(sc.kicker)}</span></p>
+            <h3 id="manual-screenshots-title">${escapeHtml(sc.title)}</h3>
+            <div class="manual-gallery__items">
+            ${screenshotItems}
+            </div>
+            <p class="manual-gallery__note">${escapeHtml(sc.note)}</p>
+          </section>`
+    : `<section class="manual-gallery manual-gallery--empty" aria-labelledby="manual-screenshots-title">
+            <p class="manual-gallery__kicker">${pluginIcon('image-multiple-outline', 18)}<span>${escapeHtml(sc.kicker)}</span></p>
+            <h3 id="manual-screenshots-title">${escapeHtml(sc.title)}</h3>
+            <div class="manual-gallery__empty">
+              <span class="manual-gallery__empty-icon">${pluginIcon('monitor-screenshot', 30)}</span>
+              <div><strong>${escapeHtml(sc.emptyTitle)}</strong><p>${escapeHtml(sc.emptyText)}</p></div>
+            </div>
+          </section>`;
   const tabs = [
     { name: 'description', label: c.tabDescription, glyph: pluginIcon('information-outline', 18) },
     { name: 'instruction', label: c.tabGuide, glyph: icon('book', 17) },
@@ -773,6 +811,7 @@ function pluginPageBody(plugin, lang, t) {
           <h2 id="instruction-title">${escapeHtml(c.instructionTitle)}</h2>
           <p class="prose manual-intro">${escapeHtml(fill(c.instructionLead, guide.length))}</p>
           ${languageNote}
+          ${screenshotsContent}
           <nav class="manual-toc" aria-labelledby="manual-contents-title">
             <p class="manual-toc__title" id="manual-contents-title">${icon('book', 16)} ${escapeHtml(c.contents)}</p>
             <ol>

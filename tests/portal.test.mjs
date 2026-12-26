@@ -11,7 +11,7 @@ import {
   revitPluginGroups,
   revitPlugins,
 } from '../src/revit-plugins.mjs';
-import { revitPluginVideos } from '../src/revit-plugin-extras.mjs';
+import { revitPluginScreenshots, revitPluginVideos } from '../src/revit-plugin-extras.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -644,6 +644,88 @@ test('video tabs show official videos when present and an honest empty state oth
           assert.ok(section.includes(`href="${escapeHtml(video.url)}"`));
           assert.ok(section.includes(`<strong>${escapeHtml(video.title[lang])}</strong>`));
         }
+      }
+    }
+  }
+});
+
+test('official interface screenshots are valid, localized PNG assets with captions', () => {
+  const entries = Object.entries(revitPluginScreenshots);
+  assert.equal(entries.length, 15, 'fifteen official captures are available for reuse');
+  let total = 0;
+  for (const [slug, screenshots] of entries) {
+    assert.ok(revitPluginBySlug.has(slug), `${slug}: screenshot target is not a current plugin`);
+    assert.ok(Array.isArray(screenshots) && screenshots.length > 0, `${slug}: screenshot list`);
+    for (const shot of screenshots) {
+      total += 1;
+      assert.match(shot.src, new RegExp(`^/assets/plugin-shots/${slug}/[a-z0-9-]+\\.png$`));
+      assert.ok(Number.isInteger(shot.width) && shot.width > 0);
+      assert.ok(Number.isInteger(shot.height) && shot.height > 0);
+      for (const lang of LANGS) assert.ok(shot.caption[lang].trim().length > 30, `${slug}: ${lang} caption`);
+      const sourceFile = path.join(ROOT, 'src', 'assets', shot.src.replace(/^\/assets\//, ''));
+      const distFile = path.join(DIST, 'assets', shot.src.replace(/^\/assets\//, ''));
+      const bytes = fs.readFileSync(sourceFile);
+      assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${slug}: PNG signature`);
+      assert.equal(bytes.readUInt32BE(16), shot.width, `${slug}: width matches PNG`);
+      assert.equal(bytes.readUInt32BE(20), shot.height, `${slug}: height matches PNG`);
+      assert.deepEqual(fs.readFileSync(distFile), bytes, `${slug}: screenshot copied to dist`);
+      assert.ok(bytes.length > 15_000 && bytes.length < 400_000, `${slug}: reasonable screenshot weight`);
+    }
+  }
+  assert.equal(total, 15);
+  assert.equal(new Set(entries.flatMap(([, shots]) => shots.map((shot) => shot.src))).size, total);
+  const withoutScreenshots = revitPlugins.filter((plugin) => !revitPluginScreenshots[plugin.slug]).map((plugin) => plugin.slug);
+  assert.deepEqual(withoutScreenshots, [
+    'filter-assigner',
+    'curtain-wall-rounding',
+    'cutoff',
+    'element-area',
+    'element-volume',
+    'mullion-merge',
+    'panel-to-wall',
+    'railing-flip',
+    'smart-contour',
+    'smart-marks',
+  ]);
+});
+
+test('user guide tabs show screenshots before the contents or an explicit empty state', () => {
+  for (const plugin of revitPlugins) {
+    const screenshots = revitPluginScreenshots[plugin.slug] ?? [];
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const sc = ui[lang].catalogue.screenshots;
+      const start = html.indexOf('<section class="manual-gallery');
+      const end = html.indexOf('<nav class="manual-toc"', start);
+      assert.ok(start > html.indexOf('id="instruction"'), `${plugin.slug}/${lang}: gallery belongs to the guide tab`);
+      assert.ok(start > 0 && end > start, `${plugin.slug}/${lang}: screenshot gallery missing`);
+      const gallery = html.slice(start, end);
+      assert.ok(gallery.includes(`<span>${escapeHtml(sc.kicker)}</span>`));
+      assert.ok(gallery.includes(`<h3 id="manual-screenshots-title">${escapeHtml(sc.title)}</h3>`));
+      if (screenshots.length > 0) {
+        assert.ok(gallery.includes('class="manual-gallery"'));
+        assert.ok(!gallery.includes('manual-gallery--empty'));
+        assert.equal((gallery.match(/<figure class="manual-shot">/g) || []).length, screenshots.length);
+        assert.ok(gallery.includes(escapeHtml(sc.note)));
+        for (const shot of screenshots) {
+          const caption = escapeHtml(shot.caption[lang]);
+          assert.ok(gallery.includes(`aria-label="${escapeHtml(`${sc.openFull}: ${shot.caption[lang]}`)}"`));
+          assert.ok(
+            gallery.includes(`<img src="${shot.src}" width="${shot.width}" height="${shot.height}" alt="${caption}" loading="lazy" decoding="async">`),
+            `${plugin.slug}/${lang}: responsive image markup`,
+          );
+          assert.ok(gallery.includes(`<span class="manual-shot__caption">${caption}</span>`));
+          assert.equal(gallery.split(`href="${shot.src}"`).length - 1, 2, 'image and caption link to full size');
+          assert.ok(gallery.includes(`target="_blank" rel="noopener noreferrer"`));
+          assert.ok(gallery.includes(`</svg> ${escapeHtml(sc.openFull)}</a>`));
+        }
+      } else {
+        assert.ok(gallery.includes('class="manual-gallery manual-gallery--empty"'));
+        assert.ok(gallery.includes(`<strong>${escapeHtml(sc.emptyTitle)}</strong>`));
+        assert.ok(gallery.includes(`<p>${escapeHtml(sc.emptyText)}</p>`));
+        assert.ok(!gallery.includes('<img'), `${plugin.slug}/${lang}: no placeholder image is shown`);
+        assert.ok(!gallery.includes('manual-shot__link'));
+        assert.ok(!gallery.includes(escapeHtml(sc.note)));
       }
     }
   }

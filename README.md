@@ -38,7 +38,7 @@ Every plugin page uses the portal header, footer, hero, cards, and stylesheet. I
 | Tab (RU / EN) | Content |
 |---|---|
 | **Описание** / Description | The default tab: the short official description of what the plugin does, in both languages. |
-| **Руководство пользователя** / User guide | The complete **Инструкция**: a table of contents and every chapter of the plugin’s official guide. There are currently 100 chapters across 25 plugins. |
+| **Руководство пользователя** / User guide | Official interface screenshots (or an explicit pending state), then the complete **Инструкция**: a table of contents and every chapter of the plugin’s official guide. There are currently 100 chapters across 25 plugins. |
 | **Оставить обратную связь** / Leave feedback | Three actionable links to the official GitHub issue forms: bug report, usage question, and improvement idea. The current English plugin name is prefilled into each form title. The form itself is hosted by GitHub; the static portal stores or sends no feedback data. |
 | **Видеоматериалы** / Videos | Official video guides and demonstrations when available; otherwise a clear empty state with a link to suggest a video through the feedback tab. No official videos have been published yet. |
 
@@ -69,9 +69,19 @@ When a new module appears, update `pluginSlugByModule` in `scripts/sync-revit-pl
 
 The build renders Markdown with `marked` and uses official plugin symbols from `@mdi/js`. Raw HTML in a guide is escaped, table cells are wrapped for horizontal scrolling, built-in `page-N.html` help links become in-page chapter anchors, and headings receive unique IDs for the table of contents and cross-references.
 
+### Interface screenshots
+
+Each User guide tab starts with an **«Интерфейс плагина» / “Plugin interface”** gallery. A real screenshot is shown with a localized caption, meaningful alternative text, reserved image dimensions, and links to open the original PNG in full size. The screenshot leads the guide before its table of contents so a reader can immediately connect the instructions with the actual plugin window.
+
+The first published set reuses the **15 official BimContour captures** available in the commercial-site assets (`bimcontour/src/assets/shots`, commit `a19ce7c`). Captions and dimensions live in `revitPluginScreenshots` in `src/revit-plugin-extras.mjs`; the PNG files are committed under `src/assets/plugin-shots/<plugin-slug>/window.png` and copied to the site by the build. They are real plugin windows from earlier UI revisions: the gallery tells readers that details can differ by plugin version and model settings. A local Windows profile path in the Code Schedules capture was replaced with a neutral path before publishing.
+
+Official captures exist for these 15 plugins: Assigner Class, Code Schedules, Duplicate Finder, Element Sections, Fill Level Parameter, Link Finder, Model Comparison, Template Library, Parameter Manager, Parameter Validator, Room type, Sections, Elements without geometry, TEP, and Elements by Faces. The remaining ten — Filter Assigner, Curtain Wall Rounding, Fire Cutoffs, Element Area, Element Volume, Mullion to panel, Curtain panel to wall, Railing Flip, Smart Contours, and Smart Marks — have no suitable official capture yet and show an explicit **«Скриншоты пока не опубликованы» / “Screenshots not published yet”** state. No invented or generic image is substituted. The existing Filter Assigner capture was not published because it shows an error state.
+
+To publish a new screenshot, add the PNG below `src/assets/plugin-shots/<slug>/`, add its path, actual pixel dimensions, and RU / EN caption to `revitPluginScreenshots`, then run `npm test`. Tests verify the manifest, PNG signature and dimensions, copied asset, captions, markup, and the pending state for plugins without images. Remove the slug from the expected missing list in the test only when replacing its pending state with an authentic capture.
+
 ### Video materials
 
-`src/revit-plugin-extras.mjs` is the manually maintained registry for public video materials that are not part of the plugin source tree. It currently has no entries because the plugin team has not published official videos yet. Add entries under a plugin slug using HTTPS links and localized `title` and `description` objects (the exact shape is documented in the file). The Videos tab automatically switches from the empty state to a card grid with external links. Feedback labels and actions live in `src/content.mjs`; the three targets use the templates in the official repository’s `.github/ISSUE_TEMPLATE/`.
+`src/revit-plugin-extras.mjs` is also the manually maintained registry for public video materials that are not part of the plugin source tree. It currently has no video entries because the plugin team has not published official videos yet. Add entries under a plugin slug using HTTPS links and localized `title` and `description` objects (the exact shape is documented in the file). The Videos tab automatically switches from the empty state to a card grid with external links. Feedback labels and actions live in `src/content.mjs`; the three targets use the templates in the official repository’s `.github/ISSUE_TEMPLATE/`.
 
 ### Legacy plugin catalogue addresses
 
@@ -111,12 +121,12 @@ Repository documentation, code comments, and commit messages are written in Engl
 | `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue and tab labels, feedback copy, and video empty states |
 | `src/revit-plugins.mjs` | Generated Revit catalogue metadata and source revision |
 | `src/revit-plugins/` | Committed snapshot of official module guides |
-| `src/revit-plugin-extras.mjs` | Manually maintained registry for official public video materials |
+| `src/revit-plugin-extras.mjs` | Manually maintained registries for interface screenshot captions and official public video materials |
 | `scripts/build.mjs` | Static generator: project pages, searchable catalogue, tabbed plugin pages, rendered manual, feedback actions, sitemap, robots.txt, 404 |
 | `scripts/sync-revit-plugins.mjs` | Imports the catalogue and guides from the official plugin checkout; supports `--check` |
 | `src/styles.css` | Responsive design system for the portal, catalogue, plugin pages, and manual typography |
-| `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG, plus progressive enhancements for catalogue search/filters and plugin tabs |
-| `tests/portal.test.mjs` | Content invariants, full guide coverage, tab relationships, feedback targets, video states, generated output, metadata, sitemap, aliases, and broken-link checks |
+| `src/assets/` | Logo, favicon, Open Graph artwork, progressive enhancements for catalogue search/filters and plugin tabs, and `plugin-shots/` with committed official interface screenshots |
+| `tests/portal.test.mjs` | Content invariants, full guide coverage, tab relationships, feedback targets, video states, screenshot assets and captions, generated output, metadata, sitemap, aliases, and broken-link checks |
 | `dist/` | Generated output (git-ignored); never edit it by hand |
 
 To update a project, edit its record in `src/content.mjs` and run `npm test`. When adding a project:
@@ -126,7 +136,7 @@ To update a project, edit its record in `src/content.mjs` and run `npm test`. Wh
 3. Add its icon to `ICONS` in `scripts/build.mjs` if a new icon is needed.
 4. Update the project count and any changed metrics in the hero copy and Open Graph artwork when they stop being accurate.
 
-Plugin descriptions, names, and guides are not edited in `src/content.mjs`: change them in the official plugin repository and run the synchroniser. After a release or metrics change, update the installer version in `src/content.mjs`, the counts where they appear, and `src/assets/og.svg`, then render `src/assets/og.png` at 1200 × 630.
+Plugin descriptions, names, and guides are not edited in `src/content.mjs`: change them in the official plugin repository and run the synchroniser. Interface screenshots and videos are portal-only material and are maintained in `src/revit-plugin-extras.mjs` as described above. After a release or metrics change, update the installer version in `src/content.mjs`, the counts where they appear, and `src/assets/og.svg`, then render `src/assets/og.png` at 1200 × 630.
 
 Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-26. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
 
