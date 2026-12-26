@@ -8,10 +8,15 @@
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs dist",
     "test": "node scripts/build.mjs && node --test tests/portal.test.mjs",
-    "check": "npm test && npm run build"
+    "check": "npm test && npm run build",
+    "sync:plugins": "node scripts/sync-revit-plugins.mjs"
   },
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@mdi/js": "7.4.47",
+    "marked": "18.4.4"
+  }
 }

@@ -5,6 +5,12 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { GITHUB_ORG, SITE_ORIGIN, groups, projects, projectBySlug, ui } from '../src/content.mjs';
+import {
+  REVIT_PLUGINS_SOURCE,
+  revitPluginBySlug,
+  revitPluginGroups,
+  revitPlugins,
+} from '../src/revit-plugins.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -14,8 +20,45 @@ execFileSync(process.execPath, ['scripts/build.mjs'], { cwd: ROOT, stdio: 'pipe'
 
 const read = (relative) => fs.readFileSync(path.join(DIST, relative), 'utf8');
 const pagePath = (slug, lang) => `${lang === 'en' ? 'en/' : ''}projects/${slug}/index.html`;
+const pluginPagePath = (slug, lang) => `${lang === 'en' ? 'en/' : ''}projects/bimcontour-revit-plugins/${slug}/index.html`;
+const projectSlug = 'bimcontour-revit-plugins';
+const projectRoute = (slug, lang) => `/${lang === 'en' ? 'en/' : ''}projects/${slug}/`;
+const pluginRoute = (slug, lang) => `${projectRoute(projectSlug, lang)}${slug}/`;
 const escapeHtml = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const decodeEntities = (value) =>
+  value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi, (entity, code) => {
+    if (code === 'amp') return '&';
+    if (code === 'lt') return '<';
+    if (code === 'gt') return '>';
+    if (code === 'quot') return '"';
+    if (code === 'apos') return "'";
+    if (code === 'nbsp') return ' ';
+    const numeric = code[1].toLowerCase() === 'x' ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
+    return Number.isFinite(numeric) ? String.fromCodePoint(numeric) : entity;
+  });
+const compactText = (value) => value.replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+// A readable text projection of the Markdown used by the plugin team. Comparing
+// letters and digits ignores formatting and whitespace while still detecting
+// any truncated paragraph, table, list, or code sample.
+const markdownComparableText = (markdown) =>
+  decodeEntities(markdown)
+    .replace(/```[^\n]*\n/g, '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*\|?(?:\s*:?-+:?\s*\|)+\s*:?-*:?\s*$/gm, ' ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/^(?:[-*+]|\d+\.)\s+/gm, '')
+    .replace(/^>\s?/gm, '')
+    .replace(/\|/g, ' ')
+    .replace(/^\s*---+\s*$/gm, ' ');
+const REVIT_GUIDES_SRC = path.join(ROOT, 'src', 'revit-plugins');
+const guideFiles = (slug) =>
+  fs
+    .readdirSync(path.join(REVIT_GUIDES_SRC, slug))
+    .filter((name) => name.endsWith('.md'))
+    .sort();
+const groupFor = (plugin) => revitPluginGroups.find((group) => group.id === plugin.group);
 
 const expectedSlugs = [
   'bimcontour-bi',
@@ -38,12 +81,45 @@ for (const lang of LANGS) {
   }
 }
 
-const legacyRoutes = [
+const legacyProjectRoutes = [
   ['/bimcontour-bi/', 'ru', '/projects/bimcontour-bi/', 'bimcontour-bi'],
   ['/bimcontour-bi/en/', 'en', '/en/projects/bimcontour-bi/', 'bimcontour-bi'],
   ['/bimcontour-site/', 'ru', '/projects/bimcontour-revit-plugins/', 'bimcontour-revit-plugins'],
   ['/bimcontour-site/en/', 'en', '/en/projects/bimcontour-revit-plugins/', 'bimcontour-revit-plugins'],
+  ['/bimcontour-site/plugins/', 'ru', '/projects/bimcontour-revit-plugins/', 'bimcontour-revit-plugins'],
+  ['/bimcontour-site/en/plugins/', 'en', '/en/projects/bimcontour-revit-plugins/', 'bimcontour-revit-plugins'],
 ];
+
+// Former standalone catalogue plugin slugs mapped to their current modules.
+const legacyPluginRoutes = Object.entries({
+  codes: 'assigner-class',
+  schedules: 'code-schedules',
+  'stub-code': 'stub-code',
+  'mass-by-section': 'element-length',
+  'params-by-filter': 'filter-assigner',
+  'level-param': 'level-parameter',
+  'section-param': 'section-parameter',
+  'room-purpose': 'room-purpose',
+  'param-transfer': 'parameter-manager',
+  'param-validator': 'parameter-validator',
+  duplicates: 'duplicate-finder',
+  tep: 'tep',
+  'model-init': 'model-initializator',
+  'model-compare': 'model-comparer',
+  'linked-finder': 'linked-element-finder',
+  'wall-by-face': 'wall-by-face',
+  'smart-contour': 'smart-contour',
+  'smart-marks': 'smart-marks',
+}).flatMap(([oldSlug, newSlug]) =>
+  LANGS.map((lang) => [
+    `/bimcontour-site/${lang === 'en' ? 'en/' : ''}plugins/${oldSlug}/`,
+    lang,
+    `${lang === 'en' ? '/en' : ''}/projects/bimcontour-revit-plugins/${newSlug}/`,
+    newSlug,
+  ]),
+);
+
+const legacyAliasCount = legacyProjectRoutes.length + legacyPluginRoutes.length;
 
 function allHtmlFiles(directory = DIST) {
   const files = [];
@@ -89,7 +165,7 @@ test('content model covers eight projects in three groups with complete localisa
   }
   for (const lang of LANGS) {
     assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '8') !== undefined, true);
-    assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '18') !== undefined, true);
+    assert.equal(ui[lang].hero.stats.find((stat) => stat.value === String(revitPlugins.length)) !== undefined, true);
     assert.equal(ui[lang].hero.stats.find((stat) => stat.value === '101') !== undefined, true);
   }
 });
@@ -110,14 +186,23 @@ test('MCP points to its real home inside Revit Template and carries the safety w
 });
 
 test('expected static routes and assets are generated', () => {
-  assert.equal(allHtmlFiles().length, 19 + legacyRoutes.length, '18 canonical pages, four legacy aliases and 404.html');
+  assert.equal(
+    allHtmlFiles().length,
+    19 + revitPlugins.length * 2 + legacyAliasCount,
+    'canonical project and plugin pages, legacy aliases and 404.html',
+  );
   assert.equal(fs.existsSync(path.join(DIST, 'projects', 'bimcontour-site')), false);
   assert.equal(fs.existsSync(path.join(DIST, 'en', 'projects', 'bimcontour-site')), false);
   for (const [route] of palette) {
     const relative = route === '/' ? 'index.html' : `${route.slice(1)}index.html`;
     assert.ok(fs.existsSync(path.join(DIST, relative)), `missing ${relative}`);
   }
-  for (const asset of ['styles.css', 'logo.svg', 'favicon.svg', 'og.svg', 'og.png']) {
+  for (const plugin of revitPlugins) {
+    for (const lang of LANGS) {
+      assert.ok(fs.existsSync(path.join(DIST, pluginPagePath(plugin.slug, lang))), `${plugin.slug}/${lang}: page missing`);
+    }
+  }
+  for (const asset of ['styles.css', 'catalogue.js', 'logo.svg', 'favicon.svg', 'og.svg', 'og.png']) {
     assert.ok(fs.statSync(path.join(DIST, 'assets', asset)).size > 100, `missing asset ${asset}`);
   }
   assert.ok(fs.existsSync(path.join(DIST, '.nojekyll')));
@@ -147,6 +232,10 @@ test('home page in both languages links every project to its web review and sour
       assert.ok(html.includes(`href="${project.repo}"`), `${lang}: no source link for ${project.slug}`);
     }
     assert.ok(html.includes(`${escapeHtml(GITHUB_ORG)}`));
+    const pluginProjectHref = `/${lang === 'en' ? 'en/' : ''}projects/${projectSlug}/`;
+    assert.ok(html.includes(`href="${pluginProjectHref}#catalogue"`), `${lang}: home should link to the plugin catalogue`);
+    assert.ok(html.includes(`href="${pluginProjectHref}#quickstart"`), `${lang}: home should link to plugin installation`);
+    assert.ok(html.includes(escapeHtml(ui[lang].catalogue.navLabel)), `${lang}: home should name the plugin catalogue`);
     assert.ok(html.includes('id="architecture"'));
     assert.ok(html.includes('id="start"'));
     assert.ok(html.includes('application/ld+json'));
@@ -231,13 +320,225 @@ test('quick starts contain the commands and warnings users actually need', () =>
   assert.ok(viewer.includes('127.0.0.1:8789'));
   assert.ok(viewer.includes('Three.js'));
   const plugins = read(pagePath('bimcontour-revit-plugins', 'ru'));
-  assert.ok(plugins.includes('18 плагинов'));
+  assert.ok(plugins.includes('25 плагинов'));
   assert.ok(plugins.includes('v1.0.3'));
   assert.ok(plugins.includes('https://github.com/BimContour/bimcontour-revit-plugins/releases/latest'));
   const mcp = read(pagePath('mcp', 'en'));
   assert.ok(mcp.includes('Power mode'));
   assert.ok(mcp.includes('101'));
   assert.ok(mcp.includes('C:\\\\Users\\\\&lt;user&gt;'));
+});
+
+test('Revit plugin catalogue data covers every current module and its complete guide snapshot', () => {
+  assert.deepEqual(
+    revitPlugins.map((plugin) => plugin.slug),
+    [
+      'assigner-class',
+      'code-schedules',
+      'parameter-validator',
+      'filter-assigner',
+      'level-parameter',
+      'parameter-manager',
+      'room-purpose',
+      'section-parameter',
+      'stub-code',
+      'curtain-wall-rounding',
+      'cutoff',
+      'duplicate-finder',
+      'element-area',
+      'element-length',
+      'element-volume',
+      'linked-element-finder',
+      'model-comparer',
+      'model-initializator',
+      'mullion-merge',
+      'panel-to-wall',
+      'railing-flip',
+      'smart-contour',
+      'smart-marks',
+      'tep',
+      'wall-by-face',
+    ],
+  );
+  assert.deepEqual(revitPluginGroups.map((group) => group.id), ['semantic', 'parameters', 'model']);
+  assert.equal(revitPlugins.length, 25);
+  assert.equal(revitPluginBySlug.size, revitPlugins.length);
+  assert.equal(new Set(revitPlugins.map((plugin) => plugin.module)).size, revitPlugins.length);
+  assert.equal(REVIT_PLUGINS_SOURCE.repository, 'https://github.com/BimContour/bimcontour-revit-plugins');
+  assert.match(REVIT_PLUGINS_SOURCE.commit, /^[a-f0-9]{40}$/);
+  assert.equal(REVIT_PLUGINS_SOURCE.modules, revitPlugins.length);
+  assert.equal(REVIT_PLUGINS_SOURCE.synced, '2026-12-26');
+  assert.equal(REVIT_PLUGINS_SOURCE.guides, 100);
+
+  const groupCounts = {};
+  let guideTotal = 0;
+  for (const plugin of revitPlugins) {
+    assert.match(plugin.module, /^BimContour\.Revit\.[A-Za-z]+$/);
+    assert.ok(revitPluginGroups.some((group) => group.id === plugin.group), `${plugin.slug}: unknown group`);
+    groupCounts[plugin.group] = (groupCounts[plugin.group] ?? 0) + 1;
+    assert.match(plugin.icon, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    for (const lang of LANGS) {
+      assert.ok(plugin.name[lang].length >= 3, `${plugin.slug}.name.${lang}`);
+      assert.ok(plugin.tagline[lang].length >= 3, `${plugin.slug}.tagline.${lang}`);
+      assert.ok(plugin.description[lang].length > 30, `${plugin.slug}.description.${lang} is not descriptive`);
+    }
+    const files = guideFiles(plugin.slug);
+    assert.ok(files.length >= 1, `${plugin.slug}: guide files missing`);
+    guideTotal += files.length;
+    for (const [index, filename] of files.entries()) {
+      assert.equal(filename, `${String(index + 1).padStart(2, '0')}.md`, `${plugin.slug}: non-sequential guide snapshot`);
+      const markdown = fs.readFileSync(path.join(REVIT_GUIDES_SRC, plugin.slug, filename), 'utf8');
+      assert.match(markdown, /^# .+\n/, `${plugin.slug}/${filename}: chapter title`);
+      assert.ok(markdown.length > 300, `${plugin.slug}/${filename}: unexpected short guide`);
+      assert.ok(!markdown.includes('\r'), `${plugin.slug}/${filename}: normalize line endings`);
+    }
+  }
+  assert.deepEqual(groupCounts, { semantic: 3, parameters: 6, model: 16 });
+  assert.equal(guideTotal, REVIT_PLUGINS_SOURCE.guides);
+  for (const lang of LANGS) {
+    assert.ok(ui[lang].catalogue.instructionTitle === 'Инструкция');
+    assert.ok(ui[lang].catalogue.lead.includes('{count}'));
+  }
+});
+
+test('the Revit project page is a searchable catalogue with every plugin description', () => {
+  for (const lang of LANGS) {
+    const html = read(pagePath(projectSlug, lang));
+    const c = ui[lang].catalogue;
+    const start = html.indexOf('<section class="section catalogue-section');
+    const end = html.indexOf('</section>', start);
+    assert.ok(start > 0 && end > start, `${lang}: catalogue section missing`);
+    const catalogue = html.slice(start, end);
+    assert.equal((catalogue.match(/<article class="project-card catalogue-card accent-revit">/g) || []).length, revitPlugins.length);
+    assert.equal((catalogue.match(/<li class="catalogue-item" data-plugin="/g) || []).length, revitPlugins.length);
+    assert.equal((catalogue.match(/data-catalogue-filter="/g) || []).length, revitPluginGroups.length + 1);
+    assert.ok(catalogue.includes('id="catalogue-title"'));
+    assert.ok(catalogue.includes('id="plugin-search"'));
+    assert.ok(catalogue.includes(`placeholder="${escapeHtml(c.searchPlaceholder)}"`));
+    assert.ok(catalogue.includes(`data-showing-template="${escapeHtml(c.showing)}"`));
+    assert.ok(catalogue.includes('src="/assets/catalogue.js"'));
+    assert.ok(catalogue.includes(escapeHtml(c.lead.replace('{count}', String(revitPlugins.length)))));
+    assert.ok(catalogue.includes(escapeHtml(c.open)));
+    for (const group of revitPluginGroups) {
+      assert.ok(catalogue.includes(escapeHtml(group.name[lang])), `${lang}: group ${group.id} missing from filters`);
+      const count = revitPlugins.filter((plugin) => plugin.group === group.id).length;
+      assert.ok(catalogue.includes(`data-catalogue-filter="${group.id}"`), `${lang}: filter for ${group.id}`);
+      assert.ok(catalogue.includes(`${escapeHtml(group.name[lang])} <span>${count}</span>`), `${lang}: count for ${group.id}`);
+    }
+    for (const plugin of revitPlugins) {
+      const cardClass = `href="${pluginRoute(plugin.slug, lang)}"`;
+      assert.ok(catalogue.includes(cardClass), `${lang}/${plugin.slug}: missing card link`);
+      const cardStart = catalogue.indexOf(`data-plugin="${plugin.slug}"`);
+      assert.ok(cardStart > 0, `${lang}/${plugin.slug}: missing card`);
+      const cardEnd = catalogue.indexOf('</li>', cardStart);
+      const card = catalogue.slice(cardStart, cardEnd);
+      assert.ok(card.includes(escapeHtml(plugin.name[lang])), `${lang}/${plugin.slug}: no name`);
+      assert.ok(card.includes(escapeHtml(plugin.description[lang])), `${lang}/${plugin.slug}: no description`);
+      assert.ok(card.includes(escapeHtml(groupFor(plugin).name[lang])), `${lang}/${plugin.slug}: no group`);
+      assert.ok(card.includes(`${guideFiles(plugin.slug).length} `), `${lang}/${plugin.slug}: no guide chapter count`);
+      assert.ok(card.includes(`data-group="${plugin.group}"`), `${lang}/${plugin.slug}: filter data`);
+      assert.ok(card.includes(`data-search="`), `${lang}/${plugin.slug}: search data`);
+    }
+    const project = projectBySlug.get(projectSlug);
+    const hero = html.slice(html.indexOf('<section class="project-hero'), html.indexOf('<section class="section catalogue-section'));
+    assert.ok(hero.includes('href="#catalogue"'), `${lang}: catalogue is not the primary hero action`);
+    assert.ok(hero.includes(escapeHtml(c.navLabel)));
+    assert.ok(hero.includes(escapeHtml(project.tagline[lang])));
+    const home = read(lang === 'ru' ? 'index.html' : 'en/index.html');
+    assert.ok(home.includes(`href="${projectRoute(projectSlug, lang)}#catalogue"`), `${lang}: home and footer catalogue link`);
+  }
+});
+
+test('every plugin page renders its complete description and full Инструкция in the portal template', () => {
+  for (const plugin of revitPlugins) {
+    const group = groupFor(plugin);
+    const guide = guideFiles(plugin.slug);
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const t = ui[lang];
+      const c = t.catalogue;
+      const other = lang === 'ru' ? 'en' : 'ru';
+      const own = pluginRoute(plugin.slug, lang);
+      const alternate = pluginRoute(plugin.slug, other);
+      const expectedTitle =
+        lang === 'ru'
+          ? `${plugin.name.ru} — BimContour Revit Plugins | инструкция`
+          : `${plugin.name.en} — BimContour Revit Plugins | user guide`;
+
+      assert.match(html, new RegExp(`<html lang="${t.htmlLang}">`), `${plugin.slug}/${lang}: html lang`);
+      assert.ok(html.includes(`<title>${escapeHtml(expectedTitle)}</title>`), `${plugin.slug}/${lang}: title`);
+      assert.ok(html.includes(`<meta name="description" content="${escapeHtml(plugin.description[lang])}">`));
+      assert.ok(html.includes(`rel="canonical" href="${SITE_ORIGIN}${own}"`), `${plugin.slug}/${lang}: canonical`);
+      assert.ok(html.includes(`rel="alternate" hreflang="${other}" href="${SITE_ORIGIN}${alternate}"`));
+      assert.ok(html.includes(`class="lang-switch" href="${alternate}" hreflang="${other}"`), `${plugin.slug}/${lang}: language switch`);
+      assert.ok(!html.includes('<meta name="robots" content="noindex'));
+      assert.equal((html.match(/<h1>/g) || []).length, 1, `${plugin.slug}/${lang}: one h1`);
+      assert.ok(html.includes(`<h1>${escapeHtml(plugin.name[lang])}</h1>`));
+      assert.ok(html.includes(escapeHtml(c.aboutTitle)));
+      assert.ok(html.includes(`<p class="prose">${escapeHtml(plugin.description[lang])}</p>`), `${plugin.slug}/${lang}: full description`);
+      assert.ok(html.includes('<h2 id="instruction-title">Инструкция</h2>'), `${plugin.slug}/${lang}: instruction heading`);
+      assert.ok(html.includes(`<p class="prose manual-intro">${escapeHtml(c.instructionLead.replace('{count}', String(guide.length)))}</p>`));
+      assert.ok(html.includes('href="/assets/styles.css"'), `${plugin.slug}/${lang}: shared stylesheet`);
+      assert.ok(html.includes('class="site-header"'), `${plugin.slug}/${lang}: shared header`);
+      assert.ok(html.includes('href="#instruction"'), `${plugin.slug}/${lang}: read guide action`);
+      assert.ok(html.includes(`href="${projectRoute(projectSlug, lang)}#catalogue"`), `${plugin.slug}/${lang}: back to catalogue`);
+      assert.ok(html.includes('https://github.com/BimContour/bimcontour-revit-plugins/releases/latest'));
+      assert.ok(html.includes(`https://github.com/BimContour/bimcontour-revit-plugins/tree/main/src/${plugin.module}`));
+      assert.ok(html.includes(escapeHtml(group.name[lang])));
+      assert.ok(html.includes(escapeHtml(plugin.module)));
+      assert.ok(!html.includes('[object Object]'));
+      assert.ok(!html.includes('undefined'));
+      assert.ok(!html.includes('href="page-'), `${plugin.slug}/${lang}: non-portal help link leaked`);
+
+      if (lang === 'en') {
+        assert.ok(html.includes('class="callout manual-language-note"'));
+        assert.ok(html.includes(escapeHtml(c.languageNote)));
+      } else {
+        assert.ok(!html.includes('class="callout manual-language-note"'));
+      }
+
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => decodeEntities(match[1]));
+      assert.equal(new Set(ids).size, ids.length, `${plugin.slug}/${lang}: duplicate element ids`);
+      const idSet = new Set(ids);
+      for (const match of html.matchAll(/href="(#[^"]+)"/g)) {
+        assert.ok(idSet.has(decodeURIComponent(match[1].slice(1))), `${plugin.slug}/${lang}: broken in-page anchor ${match[1]}`);
+      }
+
+      const chapterRegex = /<section class="manual-chapter" id="(chapter-\d{2})" aria-labelledby="\1-title">\s*<div class="manual-chapter__head"><span class="manual-chapter__num">(\d{2})<\/span><h3 id="\1-title">([^<]+)<\/h3><\/div>/g;
+      const chapters = [...html.matchAll(chapterRegex)];
+      assert.equal(chapters.length, guide.length, `${plugin.slug}/${lang}: chapter count`);
+      assert.equal((html.match(/class="manual-toc__num"/g) || []).length, guide.length, `${plugin.slug}/${lang}: table of contents`);
+      const withoutScripts = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+      const visibleText = compactText(decodeEntities(withoutScripts.replace(/<[^>]*>/g, ' ')));
+      for (const [index, filename] of guide.entries()) {
+        const raw = fs.readFileSync(path.join(REVIT_GUIDES_SRC, plugin.slug, filename), 'utf8');
+        const sourceTitle = raw.match(/^# (.+)\n/)[1];
+        const chapter = chapters[index];
+        assert.equal(chapter[1], `chapter-${String(index + 1).padStart(2, '0')}`, `${plugin.slug}/${lang}: chapter numbering`);
+        assert.equal(decodeEntities(chapter[3]), sourceTitle, `${plugin.slug}/${lang}/${filename}: chapter heading`);
+        assert.ok(html.includes(`href="#${chapter[1]}"`), `${plugin.slug}/${lang}/${filename}: contents link`);
+        // The complete chapter, not just its heading or a summary, must be on the page.
+        const expected = compactText(markdownComparableText(raw));
+        assert.ok(expected.length > 150, `${plugin.slug}/${filename}: source guide unexpectedly small`);
+        assert.ok(visibleText.includes(expected), `${plugin.slug}/${lang}/${filename}: rendered instruction is incomplete`);
+      }
+      const expectedSiblings = Math.min(4, revitPlugins.filter((item) => item.group === plugin.group && item.slug !== plugin.slug).length);
+      const moreSection = html.slice(html.indexOf('class="container related-section plugin-more"'));
+      assert.equal((moreSection.match(/class="related-card accent-revit"/g) || []).length, expectedSiblings);
+      assert.ok(html.includes('application/ld+json'));
+      const structured = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+      const application = structured['@graph'].find((node) => node['@type'] === 'SoftwareApplication');
+      assert.equal(application.name, plugin.name[lang]);
+      assert.equal(application.url, `${SITE_ORIGIN}${own}`);
+      assert.equal(application.downloadUrl, 'https://github.com/BimContour/bimcontour-revit-plugins/releases/latest');
+    }
+  }
+  const cutoff = read(pluginPagePath('cutoff', 'ru'));
+  assert.ok(cutoff.includes('&lt;Id объёма&gt;'), 'literal markup in the guide must be escaped');
+  assert.ok(!cutoff.includes('<Id объёма>'));
+  const panel = read(pluginPagePath('panel-to-wall', 'ru'));
+  assert.ok(panel.includes('&lt;NewWallTypeNamePrefix&gt;'));
+  assert.ok(!panel.includes('<NewWallTypeNamePrefix>'));
 });
 
 test('retired standalone websites serve the shared bilingual BimContour template', () => {
@@ -252,7 +553,7 @@ test('retired standalone websites serve the shared bilingual BimContour template
     'the plugin project should keep only its maintained release destination',
   );
   const sitemap = read('sitemap.xml');
-  for (const [alias, lang, canonicalPath, slug] of legacyRoutes) {
+  for (const [alias, lang, canonicalPath, slug] of legacyProjectRoutes) {
     const project = projectBySlug.get(slug);
     const html = read(`${alias.slice(1)}index.html`);
     const t = ui[lang];
@@ -266,6 +567,42 @@ test('retired standalone websites serve the shared bilingual BimContour template
     assert.ok(html.includes(escapeHtml(project.overview[0][lang])), `${alias}: project copy`);
     assert.ok(!html.includes('href="styles.css"'), `${alias}: old standalone stylesheet must not be used`);
     assert.ok(!sitemap.includes(`${SITE_ORIGIN}${alias}`), `${alias}: compatibility alias must stay out of sitemap`);
+  }
+});
+
+test('the old catalogue landing keeps working and the plugin listings use the same template', () => {
+  const project = projectBySlug.get(projectSlug);
+  for (const [alias, lang] of [
+    ['/bimcontour-site/plugins/', 'ru'],
+    ['/bimcontour-site/en/plugins/', 'en'],
+  ]) {
+    const html = read(`${alias.slice(1)}index.html`);
+    assert.match(html, new RegExp(`<html lang="${ui[lang].htmlLang}">`));
+    assert.ok(html.includes('<meta name="robots" content="noindex, follow">'));
+    assert.ok(html.includes(`rel="canonical" href="${SITE_ORIGIN}${projectRoute(projectSlug, lang)}"`));
+    assert.ok(html.includes('id="catalogue"'));
+    assert.equal((html.match(/class="project-card catalogue-card/g) || []).length, revitPlugins.length);
+    assert.ok(html.includes('src="/assets/catalogue.js"'));
+    assert.ok(html.includes('href="/assets/styles.css"'));
+  }
+});
+
+test('every former plugin catalogue URL resolves to its current plugin page', () => {
+  const sitemap = read('sitemap.xml');
+  assert.equal(legacyPluginRoutes.length, 36);
+  for (const [alias, lang, canonicalPath, newSlug] of legacyPluginRoutes) {
+    const html = read(`${alias.slice(1)}index.html`);
+    const plugin = revitPluginBySlug.get(newSlug);
+    assert.ok(plugin, `${alias}: target plugin missing`);
+    assert.match(html, new RegExp(`<html lang="${ui[lang].htmlLang}">`), `${alias}: language`);
+    assert.ok(html.includes('<meta name="robots" content="noindex, follow">'), `${alias}: noindex`);
+    assert.ok(html.includes(`rel="canonical" href="${SITE_ORIGIN}${canonicalPath}"`), `${alias}: canonical`);
+    assert.ok(html.includes(`<h1>${escapeHtml(plugin.name[lang])}</h1>`), `${alias}: target plugin heading`);
+    assert.ok(html.includes(`<h2 id="instruction-title">Инструкция</h2>`), `${alias}: embedded guide`);
+    assert.ok(html.includes('href="/assets/styles.css"'), `${alias}: portal stylesheet`);
+    assert.ok(html.includes('class="site-header"'), `${alias}: portal header`);
+    assert.ok(!html.includes('href="styles.css"'), `${alias}: old standalone stylesheet must not be used`);
+    assert.ok(!sitemap.includes(`${SITE_ORIGIN}${alias}`), `${alias}: alias must stay out of sitemap`);
   }
 });
 
@@ -291,8 +628,9 @@ test('all internal href and src references resolve to generated files', () => {
 test('sitemap, robots.txt, canonical URLs and 404 are consistent', () => {
   const sitemap = read('sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].replaceAll('&amp;', '&'));
-  assert.equal(locs.length, 18);
-  assert.equal(new Set(locs).size, 18);
+  const expectedUrls = 18 + revitPlugins.length * 2;
+  assert.equal(locs.length, expectedUrls);
+  assert.equal(new Set(locs).size, expectedUrls);
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${SITE_ORIGIN}/`));
@@ -304,6 +642,11 @@ test('sitemap, robots.txt, canonical URLs and 404 are consistent', () => {
   for (const project of projects) {
     assert.ok(locs.includes(`${SITE_ORIGIN}/projects/${project.slug}/`));
     assert.ok(locs.includes(`${SITE_ORIGIN}/en/projects/${project.slug}/`));
+  }
+  for (const plugin of revitPlugins) {
+    for (const lang of LANGS) {
+      assert.ok(locs.includes(`${SITE_ORIGIN}${pluginRoute(plugin.slug, lang)}`), `${plugin.slug}/${lang}: not in sitemap`);
+    }
   }
   const robots = read('robots.txt');
   assert.ok(robots.includes('Allow: /'));
