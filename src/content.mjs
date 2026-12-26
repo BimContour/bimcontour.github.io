@@ -1,9 +1,13 @@
 // Single source of truth for portal content. RU is the primary locale, EN is the full translation.
 // A project without a separate repository (MCP) links to its sources inside Revit Template.
 // `legacyAlias` keeps an old standalone project-site path on the same template without
-// adding the alias to the canonical sitemap.
+// adding the alias to the canonical sitemap. Revit plugin records and their user guides live
+// in `revit-plugins.mjs` and `revit-plugins/`, generated from the official plugin repository.
+
+import { revitPlugins } from './revit-plugins.mjs';
 
 const L = (ru, en) => ({ ru, en });
+const REVIT_PLUGIN_COUNT = revitPlugins.length;
 
 export const SITE_ORIGIN = 'https://bimcontour.github.io';
 export const GITHUB_ORG = 'https://github.com/BimContour';
@@ -306,6 +310,8 @@ export const projects = [
   {
     slug: 'bimcontour-revit-plugins',
     legacyAlias: 'bimcontour-site',
+    catalogue: true,
+    cardLabel: L('Каталог плагинов', 'Plugin catalogue'),
     group: 'revit',
     icon: 'grid',
     name: L('BimContour Revit Plugins', 'BimContour Revit Plugins'),
@@ -314,8 +320,8 @@ export const projects = [
       'Production plugins for Autodesk Revit 2022–2027 in one installer.',
     ),
     summary: L(
-      'Открытый набор инструментов для классификации, спецификаций, параметров, проверки модели, ТЭП и сопровождения проекта.',
-      'An open toolkit for classification, schedules, parameters, model validation, technical indicators, and project support.',
+      `Открытый набор из ${REVIT_PLUGIN_COUNT} плагинов для классификации, спецификаций, параметров, модели, проверки и витражей.`,
+      `An open suite of ${REVIT_PLUGIN_COUNT} plugins for classification, schedules, parameters, modeling, validation, and curtain walls.`,
     ),
     overview: [
       L(
@@ -323,33 +329,33 @@ export const projects = [
         'BimContour Revit Plugins is the repository of production modules and the installer for Autodesk Revit 2022–2027. The plugins use the Nice3point.Revit stack and share one platform: the template is included as the template submodule and provides the host, ribbon, windows, hot reload, and MCP.',
       ),
       L(
-        'В набор входят 18 инструментов — от кодов классификатора и спецификаций до проверки параметров, поиска дублей, расчёта ТЭП, сравнения моделей и умных марок. Исходный код открыт под MIT; в плагинах нет проверок лицензий, ключей активации или обращений к лицензионному сервису.',
-        'The suite brings together 18 tools, from classifier codes and schedules to parameter validation, duplicate detection, technical indicators, model comparison, and smart tags. The source is MIT-licensed, and the plugins contain no licence checks, activation keys, or licensing-service calls.',
+        `В набор входят ${REVIT_PLUGIN_COUNT} плагинов — от назначения кодов классификатора с помощью ИИ и спецификаций до расчёта ТЭП, поиска дублей, пожарных отсечек, работы с витражами и умных марок. В каталоге у каждого плагина есть описание и полная инструкция. Исходный код открыт под MIT; в плагинах нет проверок лицензий, ключей активации или обращений к лицензионному сервису.`,
+        `The suite includes ${REVIT_PLUGIN_COUNT} plugins, from AI-assisted classifier codes and schedules to technical indicators, duplicate detection, fire cutoffs, curtain-wall tools, and smart tags. Every catalogue entry has a description and a complete user guide. The source is MIT-licensed, and the plugins contain no licence checks, activation keys, or licensing-service calls.`,
       ),
     ],
     highlights: [
       L(
-        'Классификация и спецификации: коды классификатора, спецификации по кодам, код-заглушка 999.',
-        'Classification and schedules: classifier codes, code-driven schedules, and the 999 stub code.',
+        'Семантическая модель: назначение кодов классификатора с помощью ИИ, спецификации по кодам и категориям, валидация заполнения параметров.',
+        'Semantic model: AI-assisted classifier codes, code and category schedules, and parameter-filling validation.',
       ),
       L(
-        'Параметры и данные: параметры по фильтру, этаж, секция, тип помещения, перенос и проверка параметров.',
-        'Parameters and data: filter-driven parameters, level, section, room purpose, parameter transfer, and validation.',
+        'Параметры: назначение по фильтрам, заполнение параметра этажа, менеджер параметров, тип помещения, секции и элементы без геометрии.',
+        'Parameters: filter-based assignments, level parameters, parameter transfer, room types, sections, and elements without geometry.',
       ),
       L(
-        'Проверка и экспертиза: поиск дублей, ТЭП, инициализация модели, сравнение моделей и поиск по Id в связях.',
-        'Validation and review: duplicates, technical indicators, model initialisation, model comparison, and linked-element lookup by Id.',
+        'Модель и проверка: поиск дублей, ТЭП, сравнение моделей, поиск по Id в связях, площади, объёмы и сечения элементов.',
+        'Model and validation: duplicate detection, technical indicators, model comparison, linked-element lookup, and element areas, volumes, and sections.',
       ),
       L(
-        'Моделирование и сопровождение: стены по граням, умные контуры, умные марки и другие производственные модули.',
-        'Modelling and model care: walls by face, smart contours, smart tags, and other production modules.',
+        'Витражи и моделирование: округление длины витража, импост в панель, замена нижнего ряда панелей стенами, переворот ограждений, элементы по граням, умные контуры и умные марки.',
+        'Curtain walls and modeling: length rounding, mullion-to-panel merge, bottom-row panels to walls, railing flip, elements by faces, smart contours, and smart marks.',
       ),
       L(
-        'Один установщик BimContour.Revit.Setup для всех поддерживаемых версий Revit; в GitHub Releases опубликован релиз v1.0.3.',
-        'One BimContour.Revit.Setup installer for every supported Revit version; v1.0.3 is published in GitHub Releases.',
+        'Сопровождение модели: библиотека шаблонов и создание пожарных отсечек. Один установщик BimContour.Revit.Setup для всех поддерживаемых версий Revit; в GitHub Releases опубликован релиз v1.0.3.',
+        'Model care: a template library and fire-cutoff generation. One BimContour.Revit.Setup installer for every supported Revit version; v1.0.3 is published in GitHub Releases.',
       ),
     ],
-    chips: [L('18 плагинов', '18 plugins'), L('Revit 2022–2027', 'Revit 2022–2027'), L('Один установщик', 'One installer')],
+    chips: [L(`${REVIT_PLUGIN_COUNT} плагинов`, `${REVIT_PLUGIN_COUNT} plugins`), L('Revit 2022–2027', 'Revit 2022–2027'), L('Один установщик', 'One installer')],
     stack: 'C# · .NET · Nice3point.Revit · WPF-UI · .NET SDK 10',
     quickstart: {
       title: L('Установка', 'Install'),
@@ -613,13 +619,13 @@ export const ui = {
       secondary: 'Как всё связано',
       stats: [
         { value: '8', label: 'проектов организации' },
-        { value: '18', label: 'плагинов в каталоге' },
+        { value: String(REVIT_PLUGIN_COUNT), label: 'плагинов в каталоге' },
         { value: '101', label: 'инструмент ядра MCP' },
         { value: 'MIT', label: 'открытый код каждого проекта' },
       ],
       orbitBrand: 'BimContour',
       orbitCaption: '8 проектов · один контур',
-      orbitTop: { name: 'Revit Plugins', meta: '18 плагинов' },
+      orbitTop: { name: 'Revit Plugins', meta: `${REVIT_PLUGIN_COUNT} плагинов` },
       orbitRight: { name: 'BimContour BI', meta: 'отчёты и позиции' },
       orbitBottom: { name: 'Viewer 3D', meta: 'геометрия модели' },
       orbitLeft: { name: 'Revit MCP', meta: 'ИИ-агент в Revit' },
@@ -682,9 +688,9 @@ export const ui = {
           icon: 'download',
           title: 'Нужны готовые плагины для Revit',
           text:
-            '18 инструментов для классификации, параметров, проверок, сопровождения модели и моделирования. Установщик один, релиз — в GitHub.',
+            `${REVIT_PLUGIN_COUNT} плагинов для классификации, параметров, модели, витражей и проверки. У каждого — описание и полная инструкция; установщик один.`,
           actions: [
-            { label: 'Обзор Revit Plugins', href: '/projects/bimcontour-revit-plugins/', style: 'primary' },
+            { label: 'Каталог плагинов', href: '/projects/bimcontour-revit-plugins/#catalogue', style: 'primary' },
             { label: 'Быстрый старт', href: '/projects/bimcontour-revit-plugins/#quickstart', style: 'link' },
           ],
         },
@@ -746,6 +752,40 @@ export const ui = {
       mcpLocation: 'Расположение',
       viewProject: 'Открыть обзор',
     },
+    catalogue: {
+      navLabel: 'Каталог плагинов',
+      kicker: 'Каталог плагинов',
+      title: 'Плагины BimContour для Revit',
+      lead: '{count} плагинов для классификации, параметров, модели и проверки. Выберите инструмент по задаче: у каждого есть описание и полная инструкция на отдельной странице.',
+      searchLabel: 'Поиск по каталогу плагинов',
+      searchPlaceholder: 'Название или задача',
+      filtersLabel: 'Фильтр по группам плагинов',
+      all: 'Все',
+      showing: 'Показано {shown} из {total} плагинов',
+      empty: 'Ничего не найдено. Измените запрос или выберите другую группу.',
+      open: 'Описание и инструкция',
+      pluginKicker: 'Плагин',
+      readGuide: 'Читать инструкцию',
+      aboutKicker: 'Описание',
+      aboutTitle: 'Что делает плагин',
+      instructionKicker: 'Руководство пользователя',
+      instructionTitle: 'Инструкция',
+      instructionLead: 'Полная инструкция по плагину. Разделов: {count}. Это официальная справка, которая также открывается в окне плагина.',
+      contents: 'Содержание',
+      installationKicker: 'Установка',
+      installAction: 'Скачать установщик',
+      factsTitle: 'Карточка плагина',
+      factGroup: 'Группа на ленте',
+      factModule: 'Модуль',
+      factGuides: 'Инструкция',
+      factGuidesValue: 'Разделов: {count}',
+      factSource: 'Исходный код',
+      factSourceLink: 'Модуль в GitHub',
+      otherKicker: 'Другие плагины',
+      otherTitle: 'Плагины этой же группы',
+      backToCatalogue: 'Все плагины',
+      languageNote: '',
+    },
     notFound: {
       title: 'Страница не найдена',
       text: 'Такого адреса нет на портале BimContour. Возможно, проект переименован или ссылка устарела.',
@@ -777,13 +817,13 @@ export const ui = {
       secondary: 'How it fits together',
       stats: [
         { value: '8', label: 'organization projects' },
-        { value: '18', label: 'plugins in the catalogue' },
+        { value: String(REVIT_PLUGIN_COUNT), label: 'plugins in the catalogue' },
         { value: '101', label: 'tools in the MCP command core' },
         { value: 'MIT', label: 'open-source licence across projects' },
       ],
       orbitBrand: 'BimContour',
       orbitCaption: '8 projects · one contour',
-      orbitTop: { name: 'Revit Plugins', meta: '18 plugins' },
+      orbitTop: { name: 'Revit Plugins', meta: `${REVIT_PLUGIN_COUNT} plugins` },
       orbitRight: { name: 'BimContour BI', meta: 'reports and items' },
       orbitBottom: { name: 'Viewer 3D', meta: 'model geometry' },
       orbitLeft: { name: 'Revit MCP', meta: 'AI agent in Revit' },
@@ -846,9 +886,9 @@ export const ui = {
           icon: 'download',
           title: 'I need ready-made Revit plugins',
           text:
-            '18 tools for classification, parameters, validation, model care, and modelling. One installer, releases on GitHub.',
+            `${REVIT_PLUGIN_COUNT} plugins for classification, parameters, modeling, curtain walls, and validation. Each has a description and a complete user guide; one installer.`,
           actions: [
-            { label: 'Revit Plugins overview', href: '/projects/bimcontour-revit-plugins/', style: 'primary' },
+            { label: 'Plugin catalogue', href: '/projects/bimcontour-revit-plugins/#catalogue', style: 'primary' },
             { label: 'Quick start', href: '/projects/bimcontour-revit-plugins/#quickstart', style: 'link' },
           ],
         },
@@ -909,6 +949,40 @@ export const ui = {
       mcpRepoNote: 'MCP is part of Revit Template',
       mcpLocation: 'Location',
       viewProject: 'Open review',
+    },
+    catalogue: {
+      navLabel: 'Plugin catalogue',
+      kicker: 'Plugin catalogue',
+      title: 'BimContour plugins for Revit',
+      lead: '{count} plugins for classification, parameters, modeling, and validation. Choose a tool by task: every plugin has a description and a complete user guide on its own page.',
+      searchLabel: 'Search the plugin catalogue',
+      searchPlaceholder: 'Name or task',
+      filtersLabel: 'Filter by plugin group',
+      all: 'All',
+      showing: 'Showing {shown} of {total} plugins',
+      empty: 'Nothing found. Change the query or choose another group.',
+      open: 'Description and user guide',
+      pluginKicker: 'Plugin',
+      readGuide: 'Read the guide',
+      aboutKicker: 'Description',
+      aboutTitle: 'What the plugin does',
+      instructionKicker: 'User guide',
+      instructionTitle: 'Инструкция',
+      instructionLead: 'The complete guide for this plugin. Chapters: {count}. This is the official help bundled with the plugin.',
+      contents: 'Contents',
+      installationKicker: 'Installation',
+      installAction: 'Download the installer',
+      factsTitle: 'Plugin facts',
+      factGroup: 'Ribbon group',
+      factModule: 'Module',
+      factGuides: 'User guide',
+      factGuidesValue: 'Chapters: {count}',
+      factSource: 'Source code',
+      factSourceLink: 'Module on GitHub',
+      otherKicker: 'More plugins',
+      otherTitle: 'Plugins in the same group',
+      backToCatalogue: 'All plugins',
+      languageNote: 'The source user guide is currently available in Russian. Interface labels are quoted in the original language.',
     },
     notFound: {
       title: 'Page not found',

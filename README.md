@@ -2,15 +2,17 @@
 
 Public source of <https://bimcontour.github.io/>: a bilingual (RU / EN) overview of eight engineering projects in the [BimContour](https://github.com/BimContour) organization.
 
-The portal is a zero-dependency static site generated with Node.js. Each project has:
+The portal is a static site generated with Node.js. Each project has:
 
-- a card on the home page with a short overview, key features, a **web review** link, and a link to its source code;
-- its own web review page in Russian and English with capabilities, links, ecosystem connections, and a quick-start section where applicable;
+- a card on the home page with a short overview, key features, a project-page link, and a link to its source code;
+- its own page in Russian and English with capabilities, links, ecosystem connections, and a quick-start section where applicable;
 - the same information on the home page’s ecosystem map, which shows how the Revit and BIM analytics tracks fit together.
+
+The **BimContour Revit Plugins** project additionally publishes the complete plugin catalogue and the official user guides. Every plugin has a description and its own page in the shared portal template.
 
 ## Projects in the overview
 
-| Project | Source | Web review |
+| Project | Source | Project page |
 |---|---|---|
 | BimContour BI | [bimcontour-bi](https://github.com/BimContour/bimcontour-bi) | [bimcontour.github.io/projects/bimcontour-bi](https://bimcontour.github.io/projects/bimcontour-bi/) |
 | BimContour Exporter | [bimcontour-exporter](https://github.com/BimContour/bimcontour-exporter) | [bimcontour.github.io/projects/revit-data-exporter](https://bimcontour.github.io/projects/revit-data-exporter/) |
@@ -23,40 +25,82 @@ The portal is a zero-dependency static site generated with Node.js. Each project
 
 The portal is the single source of the BimContour project template and renders every project page in Russian and English. The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and keeps their documentation, links, and ecosystem connections in one place.
 
-The former standalone `/bimcontour-bi/` and `/bimcontour-site/` websites are retired. Their addresses remain compatibility aliases rendered from this portal's template in both languages, with a canonical URL pointing to the project page and `noindex` metadata so only the canonical pages appear in the sitemap:
+## Revit plugin catalogue and user guides
 
-| Legacy address | Canonical project page |
+- [English project page and catalogue](https://bimcontour.github.io/en/projects/bimcontour-revit-plugins/) · [Russian version](https://bimcontour.github.io/projects/bimcontour-revit-plugins/)
+- Canonical plugin route: `/projects/bimcontour-revit-plugins/<slug>/` (Russian) or `/en/projects/bimcontour-revit-plugins/<slug>/` (English)
+- [Example plugin page with its guide](https://bimcontour.github.io/en/projects/bimcontour-revit-plugins/code-schedules/)
+
+The `#catalogue` section of the project page lists all **25 current plugins** with official descriptions. Cards can be filtered by the official Revit ribbon groups — Semantic model, Parameters, Model — and searched by name or task. Search is a progressive enhancement in `src/assets/catalogue.js`; without JavaScript the complete catalogue remains readable.
+
+Every plugin page uses the portal header, footer, hero, cards, and stylesheet. It contains the full official description in both languages, plugin facts, installation and source links, links to other plugins in the same ribbon group, and an **Инструкция** section with the plugin’s complete user guide: a table of contents and every chapter embedded in the page. There are currently 100 chapters across the 25 plugins. The source guides come from the plugin team in Russian; English pages keep the original guide text and label interface elements as such, with a visible note explaining the language.
+
+### Plugin data and guide snapshot
+
+`src/revit-plugins.mjs` is generated from the official [BimContour/bimcontour-revit-plugins](https://github.com/BimContour/bimcontour-revit-plugins) checkout. The generator reads each module’s `*Plugin.cs` (`DisplayText`, `ToolTipText`, `DescriptionText` and ribbon group), `icons.json`, and every `src/<Module>/docs-for-user/*.md` file. Product names, descriptions, groups, ordering, and guide text are therefore taken from the plugin source rather than retyped in the portal.
+
+| Snapshot | Contents |
+|---|---|
+| `src/revit-plugins.mjs` | Generated RU / EN catalogue records, ribbon groups, and source revision |
+| `src/revit-plugins/<slug>/NN.md` | Verbatim Markdown chapters copied from the official module guides |
+| `scripts/sync-revit-plugins.mjs` | Repeatable synchroniser and `--check` drift detector |
+
+To refresh the catalogue after the official plugin repository changes:
+
+```sh
+npm ci
+git clone https://github.com/BimContour/bimcontour-revit-plugins.git ../bimcontour-revit-plugins
+npm run sync:plugins -- --source ../bimcontour-revit-plugins
+npm test
+```
+
+When a new module appears, update `pluginSlugByModule` in `scripts/sync-revit-plugins.mjs`; the synchroniser fails with the expected and actual module lists instead of silently dropping a plugin. Check the committed snapshot against a fresh official checkout with `npm run sync:plugins -- --source <checkout> --check`. The committed snapshot is current for plugin repository commit `2b32318` and installer v1.0.3. Do not edit generated plugin records or copied guides by hand.
+
+The build renders Markdown with `marked` and uses official plugin symbols from `@mdi/js`. Raw HTML in a guide is escaped, table cells are wrapped for horizontal scrolling, built-in `page-N.html` help links become in-page chapter anchors, and headings receive unique IDs for the table of contents and cross-references.
+
+### Legacy plugin catalogue addresses
+
+The former standalone `/bimcontour-bi/` and `/bimcontour-site/` websites are retired. Their addresses remain compatibility aliases rendered from this portal’s template in both languages, with a canonical URL pointing to the current page and `noindex` metadata so only canonical pages appear in the sitemap:
+
+| Legacy address | Canonical destination |
 |---|---|
 | `/bimcontour-bi/` | [`/projects/bimcontour-bi/`](https://bimcontour.github.io/projects/bimcontour-bi/) |
 | `/bimcontour-bi/en/` | [`/en/projects/bimcontour-bi/`](https://bimcontour.github.io/en/projects/bimcontour-bi/) |
 | `/bimcontour-site/` | [`/projects/bimcontour-revit-plugins/`](https://bimcontour.github.io/projects/bimcontour-revit-plugins/) |
 | `/bimcontour-site/en/` | [`/en/projects/bimcontour-revit-plugins/`](https://bimcontour.github.io/en/projects/bimcontour-revit-plugins/) |
+| `/bimcontour-site/plugins/` and `/en/plugins/` | The plugin catalogue on the current project page |
+| `/bimcontour-site/plugins/<old-slug>/` and `/en/plugins/<old-slug>/` | The matching current plugin page with its guide |
 
-All navigation, project cards, quick-start links, and release references use the canonical portal routes. The legacy addresses are not separate sites and have no standalone styles or deployment.
+`LEGACY_PLUGIN_ROUTES` in `scripts/build.mjs` maps the 18 former plugin slugs to current modules. Legacy pages render the current shared template, stay out of the sitemap, and exist only as compatibility pages. All navigation, project cards, quick-start links, plugin cards, and release references use canonical portal routes. The old addresses are not separate sites and have no standalone styles or deployment.
 
 ## Local development
 
-Requires Node.js 22 or newer. There are no runtime or build dependencies.
+Requires Node.js 22 or newer. Build-time packages are installed from the committed lockfile.
 
 ```sh
-npm run build     # regenerate dist/
-npm run preview   # http://127.0.0.1:4173/
-npm test          # build, then check content, markup, metadata, and internal links
+npm ci
+npm run build       # regenerate dist/
+npm run preview     # http://127.0.0.1:4173/
+npm test            # build, then check content, guides, markup, metadata, and links
+npm run sync:plugins -- --source ../bimcontour-revit-plugins --check
 ```
 
 The preview server is `scripts/serve.mjs`; pass a directory or port if needed: `node scripts/serve.mjs dist 8080`.
 
 ## Editing the portal
 
-Repository documentation, code comments, and commit messages are written in English, following the organization’s contributing guidelines. Russian copy under `src/content.mjs` is product localization for the Russian version of the public website, not repository prose.
+Repository documentation, code comments, and commit messages are written in English, following the organization’s contributing guidelines. Russian copy under `src/content.mjs` and the vendored user guides is product content, not repository prose.
 
 | Path | Purpose |
 |---|---|
-| `src/content.mjs` | Single source of truth: groups, all eight project records, and every RU / EN interface string |
-| `scripts/build.mjs` | Dependency-free generator: HTML templates, icons, home page, project pages, sitemap, robots.txt, 404 |
-| `src/styles.css` | Responsive design system for the portal |
-| `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG |
-| `tests/portal.test.mjs` | Content invariants plus generated-output, metadata, sitemap, and broken-link checks |
+| `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue labels |
+| `src/revit-plugins.mjs` | Generated Revit catalogue metadata and source revision |
+| `src/revit-plugins/` | Committed snapshot of official module guides |
+| `scripts/build.mjs` | Static generator: project pages, searchable catalogue, individual plugin pages, rendered manual, sitemap, robots.txt, 404 |
+| `scripts/sync-revit-plugins.mjs` | Imports the catalogue and guides from the official plugin checkout; supports `--check` |
+| `src/styles.css` | Responsive design system for the portal, catalogue, plugin pages, and manual typography |
+| `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG, and catalogue search/filter enhancement |
+| `tests/portal.test.mjs` | Content invariants, full guide coverage, generated output, metadata, sitemap, aliases, and broken-link checks |
 | `dist/` | Generated output (git-ignored); never edit it by hand |
 
 To update a project, edit its record in `src/content.mjs` and run `npm test`. When adding a project:
@@ -66,13 +110,15 @@ To update a project, edit its record in `src/content.mjs` and run `npm test`. Wh
 3. Add its icon to `ICONS` in `scripts/build.mjs` if a new icon is needed.
 4. Update the project count and any changed metrics in the hero copy and Open Graph artwork when they stop being accurate.
 
-Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-26; release-specific details such as the plugin installer version should be refreshed as projects evolve. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
+Plugin descriptions, names, and guides are not edited in `src/content.mjs`: change them in the official plugin repository and run the synchroniser. After a release or metrics change, update the installer version in `src/content.mjs`, the counts where they appear, and `src/assets/og.svg`, then render `src/assets/og.png` at 1200 × 630.
+
+Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-26. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
 
 ## Deployment
 
 The site is designed for the organization root site at <https://bimcontour.github.io/>. `.github/workflows/pages.yml` tests, builds, and deploys `dist/` with GitHub Actions whenever `main` receives a push or the workflow is run manually. In the repository settings, **Pages → Build and deployment → Source** must be set to **GitHub Actions**. No custom domain or CNAME is required.
 
-GitHub Pages must stay disabled in the retired standalone-site repositories. Their old project paths are owned by this portal's Pages artifact; publishing another site from those repositories would replace the shared template at those addresses.
+GitHub Pages must stay disabled in the retired standalone-site repositories. Their old project paths are owned by this portal’s Pages artifact; publishing another site from those repositories would replace the shared template at those addresses.
 
 `.github/workflows/ci.yml` runs the same tests and build on pull requests and pushes.
 
