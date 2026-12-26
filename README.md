@@ -21,9 +21,18 @@ The portal is a zero-dependency static site generated with Node.js. Each project
 | BimContour MCP | part of [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template/tree/main/src/BimContour.Revit.Mcp) | [bimcontour.github.io/projects/mcp](https://bimcontour.github.io/projects/mcp/) |
 | BimContour Viewer 3D | [bimcontour-viewer](https://github.com/BimContour/bimcontour-viewer) | [bimcontour.github.io/projects/bim-viewer](https://bimcontour.github.io/projects/bim-viewer/) |
 
-The portal is the single source of the BimContour project-card template and renders every project page in Russian and English. The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and links to [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) only as an official destination for the plugins.
+The portal is the single source of the BimContour project template and renders every project page in Russian and English. The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and keeps their documentation, links, and ecosystem connections in one place.
 
-The former standalone `/bimcontour-bi/` website is retired. Its address remains a compatibility alias rendered from this portal's template in both languages (`/bimcontour-bi/` and `/bimcontour-bi/en/`), with a canonical URL pointing to the project page and `noindex` metadata so only the canonical pages appear in the sitemap.
+The former standalone `/bimcontour-bi/` and `/bimcontour-site/` websites are retired. Their addresses remain compatibility aliases rendered from this portal's template in both languages, with a canonical URL pointing to the project page and `noindex` metadata so only the canonical pages appear in the sitemap:
+
+| Legacy address | Canonical project page |
+|---|---|
+| `/bimcontour-bi/` | [`/projects/bimcontour-bi/`](https://bimcontour.github.io/projects/bimcontour-bi/) |
+| `/bimcontour-bi/en/` | [`/en/projects/bimcontour-bi/`](https://bimcontour.github.io/en/projects/bimcontour-bi/) |
+| `/bimcontour-site/` | [`/projects/bimcontour-revit-plugins/`](https://bimcontour.github.io/projects/bimcontour-revit-plugins/) |
+| `/bimcontour-site/en/` | [`/en/projects/bimcontour-revit-plugins/`](https://bimcontour.github.io/en/projects/bimcontour-revit-plugins/) |
+
+All navigation, project cards, quick-start links, and release references use the canonical portal routes. The legacy addresses are not separate sites and have no standalone styles or deployment.
 
 ## Local development
 
@@ -57,11 +66,13 @@ To update a project, edit its record in `src/content.mjs` and run `npm test`. Wh
 3. Add its icon to `ICONS` in `scripts/build.mjs` if a new icon is needed.
 4. Update the project count and any changed metrics in the hero copy and Open Graph artwork when they stop being accurate.
 
-Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-23; release-specific details such as the plugin installer version should be refreshed as projects evolve. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
+Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-26; release-specific details such as the plugin installer version should be refreshed as projects evolve. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
 
 ## Deployment
 
 The site is designed for the organization root site at <https://bimcontour.github.io/>. `.github/workflows/pages.yml` tests, builds, and deploys `dist/` with GitHub Actions whenever `main` receives a push or the workflow is run manually. In the repository settings, **Pages → Build and deployment → Source** must be set to **GitHub Actions**. No custom domain or CNAME is required.
+
+GitHub Pages must stay disabled in the retired standalone-site repositories. Their old project paths are owned by this portal's Pages artifact; publishing another site from those repositories would replace the shared template at those addresses.
 
 `.github/workflows/ci.yml` runs the same tests and build on pull requests and pushes.
 

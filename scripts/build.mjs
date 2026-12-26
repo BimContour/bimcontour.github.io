@@ -149,7 +149,6 @@ function footer(lang, t) {
         <h2>${escapeHtml(t.footer.organization)}</h2>
         <ul>
           <li><a href="${GITHUB_ORG}" ${externalAttrs}>${escapeHtml(t.footer.orgProfile)}<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://bimcontour.github.io/bimcontour-site/" ${externalAttrs}>${escapeHtml(lang === 'ru' ? 'Каталог плагинов' : 'Plugin catalogue')}<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
           <li><a href="https://github.com/BimContour/bimcontour-revit-plugins/releases/latest" ${externalAttrs}>${escapeHtml(t.footer.releases)}<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
           <li><a href="${PORTAL_REPO}" ${externalAttrs}>${escapeHtml(t.footer.portalSource)}<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
         </ul>
