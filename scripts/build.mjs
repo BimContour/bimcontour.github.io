@@ -23,6 +23,7 @@ import {
   revitPluginGroups,
   revitPlugins,
 } from '../src/revit-plugins.mjs';
+import { revitPluginVideos } from '../src/revit-plugin-extras.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -206,6 +207,7 @@ function layout({ lang, title, description, path: currentPath, ruPath, enPath, b
   <meta name="description" content="${escapeHtml(description)}">
   <meta name="robots" content="${noindex ? 'noindex, follow' : 'index, follow'}">
   <meta name="theme-color" content="#071120">
+  <script>document.documentElement.classList.add('has-js');</script>
   <link rel="canonical" href="${canonical}">
   ${alternate}
   <meta property="og:type" content="website">
@@ -655,6 +657,65 @@ function pluginPageBody(plugin, lang, t) {
   const languageNote = c.languageNote
     ? `<div class="callout manual-language-note" role="note"><span class="callout__icon">${icon('globe', 16)}</span><p>${escapeHtml(c.languageNote)}</p></div>`
     : '';
+  const fb = c.feedback;
+  const vids = c.videos;
+  const videos = revitPluginVideos[plugin.slug] ?? [];
+  const issueUrl = (template, prefix) => {
+    const url = new URL(`${REVIT_PLUGINS_SOURCE.repository}/issues/new`);
+    url.searchParams.set('template', template);
+    url.searchParams.set('title', `${prefix} ${plugin.name.en}`);
+    return url.toString();
+  };
+  const feedbackCards = [
+    { template: 'bug_report.yml', prefix: '[Bug]:', iconName: 'bug-outline', title: fb.bugTitle, text: fb.bugText },
+    { template: 'question.yml', prefix: '[Question]:', iconName: 'help-circle-outline', title: fb.questionTitle, text: fb.questionText },
+    { template: 'feature_request.yml', prefix: '[Feature]:', iconName: 'lightbulb-on-outline', title: fb.ideaTitle, text: fb.ideaText },
+  ]
+    .map(
+      ({ template, prefix, iconName, title, text }) => `<a class="feedback-card" href="${escapeHtml(issueUrl(template, prefix))}" ${externalAttrs}>
+            <span class="feedback-card__icon">${pluginIcon(iconName, 23)}</span>
+            <span class="feedback-card__body"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(text)}</span></span>
+            <span class="feedback-card__arrow">${icon('arrow-up-right', 18)}</span>
+          </a>`,
+    )
+    .join('\n          ');
+  const videoItems = videos
+    .map((video) => {
+      if (typeof video?.url !== 'string' || !video.url.startsWith('https://')) {
+        throw new Error(`${plugin.slug}: video URL must use HTTPS`);
+      }
+      const title = video.title?.[lang] ?? video.title?.ru ?? video.title?.en;
+      const description = video.description?.[lang] ?? video.description?.ru ?? video.description?.en ?? '';
+      if (!title) throw new Error(`${plugin.slug}: video title is missing`);
+      return `<li><a class="video-card" href="${escapeHtml(video.url)}" ${externalAttrs}>
+            <span class="video-card__icon">${pluginIcon('play-circle-outline', 32)}</span>
+            <span class="video-card__body"><strong>${escapeHtml(title)}</strong>${description ? `<span>${escapeHtml(description)}</span>` : ''}</span>
+            <span class="video-card__arrow">${icon('arrow-up-right', 18)}</span>
+          </a></li>`;
+    })
+    .join('\n          ');
+  const videoContent = videoItems
+    ? `<ul class="video-grid">
+          ${videoItems}
+        </ul>`
+    : `<div class="video-empty">
+          <span class="video-empty__icon">${pluginIcon('movie-open-outline', 33)}</span>
+          <h3>${escapeHtml(vids.emptyTitle)}</h3>
+          <p>${escapeHtml(vids.emptyText)}</p>
+          <a class="btn--text video-empty__action" href="#feedback">${escapeHtml(vids.suggestAction)} ${icon('arrow-right', 15)}</a>
+        </div>`;
+  const tabs = [
+    { name: 'description', label: c.tabDescription, glyph: pluginIcon('information-outline', 18) },
+    { name: 'instruction', label: c.tabGuide, glyph: icon('book', 17) },
+    { name: 'feedback', label: c.tabFeedback, glyph: pluginIcon('message-text-outline', 18) },
+    { name: 'videos', label: c.tabVideos, glyph: pluginIcon('play-circle-outline', 18) },
+  ];
+  const tabButtons = tabs
+    .map(
+      (tab, index) =>
+        `<button class="plugin-tab" type="button" role="tab" id="tab-${tab.name}" aria-controls="${tab.name}" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-plugin-tab="${tab.name}">${tab.glyph}<span>${escapeHtml(tab.label)}</span></button>`,
+    )
+    .join('\n          ');
   return `<section class="project-hero plugin-hero accent-revit">
   <div class="container">
     <nav class="breadcrumbs" aria-label="${lang === 'ru' ? 'Навигационная цепочка' : 'Breadcrumb'}">
@@ -691,47 +752,71 @@ function pluginPageBody(plugin, lang, t) {
   </div>
 </section>
 
-<section class="project-content plugin-content accent-revit">
-  <div class="container project-layout">
-    <div class="project-main">
-      <section class="content-section plugin-description">
-        <p class="kicker">${escapeHtml(c.aboutKicker)}</p>
-        <h2>${escapeHtml(c.aboutTitle)}</h2>
-        <p class="prose">${escapeHtml(plugin.description[lang])}</p>
-      </section>
-      <section class="content-section manual" id="instruction" aria-labelledby="instruction-title">
-        <p class="kicker">${escapeHtml(c.instructionKicker)}</p>
-        <h2 id="instruction-title">${escapeHtml(c.instructionTitle)}</h2>
-        <p class="prose manual-intro">${escapeHtml(fill(c.instructionLead, guide.length))}</p>
-        ${languageNote}
-        <nav class="manual-toc" aria-labelledby="manual-contents-title">
-          <p class="manual-toc__title" id="manual-contents-title">${icon('book', 16)} ${escapeHtml(c.contents)}</p>
-          <ol>
-            ${toc}
-          </ol>
-        </nav>
-        <div class="manual-chapters">
-          ${chapters}
+<section class="project-content plugin-content plugin-tabs-page accent-revit">
+  <div class="plugin-tabs" data-plugin-tabs>
+    <div class="plugin-tabbar">
+      <div class="container">
+        <div class="plugin-tablist" role="tablist" aria-label="${escapeHtml(c.tabsLabel)}">
+          ${tabButtons}
         </div>
-      </section>
+      </div>
     </div>
-    <aside class="project-aside">
-      <section class="side-card side-card--official" aria-label="${escapeHtml(c.installationKicker)}">
-        <p class="side-kicker">${escapeHtml(c.installationKicker)}</p>
-        <div class="official-list">
-          <a href="${REVIT_RELEASES_URL}" ${externalAttrs}><span>${escapeHtml(c.installAction)}</span>${icon('download', 16)}</a>
-        </div>
-      </section>
-      <section class="side-card" aria-label="${escapeHtml(c.factsTitle)}">
-        <p class="side-kicker">${escapeHtml(c.factsTitle)}</p>
-        <dl class="facts">
-          <div><dt>${escapeHtml(c.factGroup)}</dt><dd>${escapeHtml(group.name[lang])}</dd></div>
-          <div><dt>${escapeHtml(c.factModule)}</dt><dd class="fact-module"><code>${escapeHtml(plugin.module)}</code></dd></div>
-          <div><dt>${escapeHtml(c.factGuides)}</dt><dd>${escapeHtml(fill(c.factGuidesValue, guide.length))}</dd></div>
-          <div><dt>${escapeHtml(c.factSource)}</dt><dd><a class="fact-link" href="${sourceUrl}" ${externalAttrs}>${icon('github', 15)} ${escapeHtml(c.factSourceLink)}</a></dd></div>
-        </dl>
-      </section>
-    </aside>
+    <div class="container project-layout plugin-tab-layout">
+      <div class="project-main">
+        <section class="content-section plugin-panel plugin-description is-active" id="description" role="tabpanel" aria-labelledby="tab-description" tabindex="0">
+          <p class="kicker">${escapeHtml(c.aboutKicker)}</p>
+          <h2>${escapeHtml(c.aboutTitle)}</h2>
+          <p class="prose">${escapeHtml(plugin.description[lang])}</p>
+        </section>
+        <section class="content-section plugin-panel manual" id="instruction" role="tabpanel" aria-labelledby="tab-instruction">
+          <p class="kicker">${escapeHtml(c.instructionKicker)}</p>
+          <h2 id="instruction-title">${escapeHtml(c.instructionTitle)}</h2>
+          <p class="prose manual-intro">${escapeHtml(fill(c.instructionLead, guide.length))}</p>
+          ${languageNote}
+          <nav class="manual-toc" aria-labelledby="manual-contents-title">
+            <p class="manual-toc__title" id="manual-contents-title">${icon('book', 16)} ${escapeHtml(c.contents)}</p>
+            <ol>
+              ${toc}
+            </ol>
+          </nav>
+          <div class="manual-chapters">
+            ${chapters}
+          </div>
+        </section>
+        <section class="content-section plugin-panel plugin-feedback" id="feedback" role="tabpanel" aria-labelledby="tab-feedback">
+          <p class="kicker">${escapeHtml(fb.kicker)}</p>
+          <h2>${escapeHtml(fb.title)}</h2>
+          <p class="prose">${escapeHtml(fb.lead)}</p>
+          <div class="feedback-options">
+          ${feedbackCards}
+          </div>
+          <div class="callout feedback-note" role="note"><span class="callout__icon">${icon('shield', 16)}</span><p>${escapeHtml(fb.note)}</p></div>
+        </section>
+        <section class="content-section plugin-panel plugin-videos" id="videos" role="tabpanel" aria-labelledby="tab-videos">
+          <p class="kicker">${escapeHtml(vids.kicker)}</p>
+          <h2>${escapeHtml(vids.title)}</h2>
+          <p class="prose">${escapeHtml(vids.lead)}</p>
+          ${videoContent}
+        </section>
+      </div>
+      <aside class="project-aside">
+        <section class="side-card side-card--official" aria-label="${escapeHtml(c.installationKicker)}">
+          <p class="side-kicker">${escapeHtml(c.installationKicker)}</p>
+          <div class="official-list">
+            <a href="${REVIT_RELEASES_URL}" ${externalAttrs}><span>${escapeHtml(c.installAction)}</span>${icon('download', 16)}</a>
+          </div>
+        </section>
+        <section class="side-card" aria-label="${escapeHtml(c.factsTitle)}">
+          <p class="side-kicker">${escapeHtml(c.factsTitle)}</p>
+          <dl class="facts">
+            <div><dt>${escapeHtml(c.factGroup)}</dt><dd>${escapeHtml(group.name[lang])}</dd></div>
+            <div><dt>${escapeHtml(c.factModule)}</dt><dd class="fact-module"><code>${escapeHtml(plugin.module)}</code></dd></div>
+            <div><dt>${escapeHtml(c.factGuides)}</dt><dd>${escapeHtml(fill(c.factGuidesValue, guide.length))}</dd></div>
+            <div><dt>${escapeHtml(c.factSource)}</dt><dd><a class="fact-link" href="${sourceUrl}" ${externalAttrs}>${icon('github', 15)} ${escapeHtml(c.factSourceLink)}</a></dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
   </div>
   ${
     siblings.length
@@ -749,6 +834,7 @@ function pluginPageBody(plugin, lang, t) {
   </div>`
       : ''
   }
+  <script src="/assets/plugin-tabs.js" defer></script>
 </section>`;
 }
 

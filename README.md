@@ -8,7 +8,7 @@ The portal is a static site generated with Node.js. Each project has:
 - its own page in Russian and English with capabilities, links, ecosystem connections, and a quick-start section where applicable;
 - the same information on the home page’s ecosystem map, which shows how the Revit and BIM analytics tracks fit together.
 
-The **BimContour Revit Plugins** project additionally publishes the complete plugin catalogue and the official user guides. Every plugin has a description and its own page in the shared portal template.
+The **BimContour Revit Plugins** project additionally publishes the complete plugin catalogue and the official user guides. Every plugin has a short description and its own tabbed page in the shared portal template.
 
 ## Projects in the overview
 
@@ -33,7 +33,18 @@ The portal is the single source of the BimContour project template and renders e
 
 The `#catalogue` section of the project page lists all **25 current plugins** with official descriptions. Cards can be filtered by the official Revit ribbon groups — Semantic model, Parameters, Model — and searched by name or task. Search is a progressive enhancement in `src/assets/catalogue.js`; without JavaScript the complete catalogue remains readable.
 
-Every plugin page uses the portal header, footer, hero, cards, and stylesheet. It contains the full official description in both languages, plugin facts, installation and source links, links to other plugins in the same ribbon group, and an **Инструкция** section with the plugin’s complete user guide: a table of contents and every chapter embedded in the page. There are currently 100 chapters across the 25 plugins. The source guides come from the plugin team in Russian; English pages keep the original guide text and label interface elements as such, with a visible note explaining the language.
+Every plugin page uses the portal header, footer, hero, cards, and stylesheet. Instead of rendering all long material in one flow, its content is split into four tabs:
+
+| Tab (RU / EN) | Content |
+|---|---|
+| **Описание** / Description | The default tab: the short official description of what the plugin does, in both languages. |
+| **Руководство пользователя** / User guide | The complete **Инструкция**: a table of contents and every chapter of the plugin’s official guide. There are currently 100 chapters across 25 plugins. |
+| **Оставить обратную связь** / Leave feedback | Three actionable links to the official GitHub issue forms: bug report, usage question, and improvement idea. The current English plugin name is prefilled into each form title. The form itself is hosted by GitHub; the static portal stores or sends no feedback data. |
+| **Видеоматериалы** / Videos | Official video guides and demonstrations when available; otherwise a clear empty state with a link to suggest a video through the feedback tab. No official videos have been published yet. |
+
+The tab bar is keyboard accessible (arrow keys, Home and End), updates the URL hash, and keeps the selected tab visible. Existing direct links such as `#instruction`, `#feedback`, `#videos` and chapter anchors reopen the right tab and scroll below the sticky bar. On phones and narrow tablets the four names form a visible two-column grid; wider screens show a single row. Without JavaScript the tab bar is hidden and all four panels remain readable in normal document flow.
+
+The source guides come from the plugin team in Russian; English pages keep the original guide text and label interface elements as such, with a visible note explaining the language.
 
 ### Plugin data and guide snapshot
 
@@ -57,6 +68,10 @@ npm test
 When a new module appears, update `pluginSlugByModule` in `scripts/sync-revit-plugins.mjs`; the synchroniser fails with the expected and actual module lists instead of silently dropping a plugin. Check the committed snapshot against a fresh official checkout with `npm run sync:plugins -- --source <checkout> --check`. The committed snapshot is current for plugin repository commit `2b32318` and installer v1.0.3. Do not edit generated plugin records or copied guides by hand.
 
 The build renders Markdown with `marked` and uses official plugin symbols from `@mdi/js`. Raw HTML in a guide is escaped, table cells are wrapped for horizontal scrolling, built-in `page-N.html` help links become in-page chapter anchors, and headings receive unique IDs for the table of contents and cross-references.
+
+### Video materials
+
+`src/revit-plugin-extras.mjs` is the manually maintained registry for public video materials that are not part of the plugin source tree. It currently has no entries because the plugin team has not published official videos yet. Add entries under a plugin slug using HTTPS links and localized `title` and `description` objects (the exact shape is documented in the file). The Videos tab automatically switches from the empty state to a card grid with external links. Feedback labels and actions live in `src/content.mjs`; the three targets use the templates in the official repository’s `.github/ISSUE_TEMPLATE/`.
 
 ### Legacy plugin catalogue addresses
 
@@ -93,14 +108,15 @@ Repository documentation, code comments, and commit messages are written in Engl
 
 | Path | Purpose |
 |---|---|
-| `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue labels |
+| `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue and tab labels, feedback copy, and video empty states |
 | `src/revit-plugins.mjs` | Generated Revit catalogue metadata and source revision |
 | `src/revit-plugins/` | Committed snapshot of official module guides |
-| `scripts/build.mjs` | Static generator: project pages, searchable catalogue, individual plugin pages, rendered manual, sitemap, robots.txt, 404 |
+| `src/revit-plugin-extras.mjs` | Manually maintained registry for official public video materials |
+| `scripts/build.mjs` | Static generator: project pages, searchable catalogue, tabbed plugin pages, rendered manual, feedback actions, sitemap, robots.txt, 404 |
 | `scripts/sync-revit-plugins.mjs` | Imports the catalogue and guides from the official plugin checkout; supports `--check` |
 | `src/styles.css` | Responsive design system for the portal, catalogue, plugin pages, and manual typography |
-| `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG, and catalogue search/filter enhancement |
-| `tests/portal.test.mjs` | Content invariants, full guide coverage, generated output, metadata, sitemap, aliases, and broken-link checks |
+| `src/assets/` | Logo, favicon, Open Graph source SVG and rendered PNG, plus progressive enhancements for catalogue search/filters and plugin tabs |
+| `tests/portal.test.mjs` | Content invariants, full guide coverage, tab relationships, feedback targets, video states, generated output, metadata, sitemap, aliases, and broken-link checks |
 | `dist/` | Generated output (git-ignored); never edit it by hand |
 
 To update a project, edit its record in `src/content.mjs` and run `npm test`. When adding a project:
