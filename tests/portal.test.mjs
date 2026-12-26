@@ -11,6 +11,7 @@ import {
   revitPluginGroups,
   revitPlugins,
 } from '../src/revit-plugins.mjs';
+import { revitPluginVideos } from '../src/revit-plugin-extras.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -202,7 +203,7 @@ test('expected static routes and assets are generated', () => {
       assert.ok(fs.existsSync(path.join(DIST, pluginPagePath(plugin.slug, lang))), `${plugin.slug}/${lang}: page missing`);
     }
   }
-  for (const asset of ['styles.css', 'catalogue.js', 'logo.svg', 'favicon.svg', 'og.svg', 'og.png']) {
+  for (const asset of ['styles.css', 'catalogue.js', 'plugin-tabs.js', 'logo.svg', 'favicon.svg', 'og.svg', 'og.png']) {
     assert.ok(fs.statSync(path.join(DIST, 'assets', asset)).size > 100, `missing asset ${asset}`);
   }
   assert.ok(fs.existsSync(path.join(DIST, '.nojekyll')));
@@ -539,6 +540,113 @@ test('every plugin page renders its complete description and full Инструк
   const panel = read(pluginPagePath('panel-to-wall', 'ru'));
   assert.ok(panel.includes('&lt;NewWallTypeNamePrefix&gt;'));
   assert.ok(!panel.includes('<NewWallTypeNamePrefix>'));
+});
+
+test('each plugin page uses four progressively enhanced tabs with linked tabpanels', () => {
+  for (const plugin of revitPlugins) {
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const c = ui[lang].catalogue;
+      const expectedTabs = [
+        ['description', c.tabDescription],
+        ['instruction', c.tabGuide],
+        ['feedback', c.tabFeedback],
+        ['videos', c.tabVideos],
+      ];
+      assert.ok(html.includes(`<script>document.documentElement.classList.add('has-js');</script>`));
+      assert.ok(html.includes('class="project-content plugin-content plugin-tabs-page accent-revit"'), `${plugin.slug}/${lang}: tab page class`);
+      assert.equal((html.match(/data-plugin-tabs/g) || []).length, 1, `${plugin.slug}/${lang}: one tabs root`);
+      assert.ok(html.includes(`class="plugin-tablist" role="tablist" aria-label="${escapeHtml(c.tabsLabel)}"`));
+      assert.equal((html.match(/role="tab"/g) || []).length, 4, `${plugin.slug}/${lang}: four tabs`);
+      assert.equal((html.match(/role="tabpanel"/g) || []).length, 4, `${plugin.slug}/${lang}: four panels`);
+      assert.equal((html.match(/role="tab"[^>]*aria-selected="true"/g) || []).length, 1);
+      assert.equal((html.match(/role="tab"[^>]*tabindex="0"/g) || []).length, 1);
+      assert.equal((html.match(/class="content-section plugin-panel[^"]* is-active"/g) || []).length, 1);
+      for (const [index, [name, label]] of expectedTabs.entries()) {
+        const selected = index === 0;
+        const button = `<button class="plugin-tab" type="button" role="tab" id="tab-${name}" aria-controls="${name}" aria-selected="${selected}" tabindex="${selected ? 0 : -1}" data-plugin-tab="${name}">`;
+        assert.ok(html.includes(button), `${plugin.slug}/${lang}: ${name} tab attributes`);
+        assert.ok(html.includes(`<span>${escapeHtml(label)}</span></button>`), `${plugin.slug}/${lang}: ${name} tab label`);
+        const panelTabIndex = selected ? ' tabindex="0"' : '';
+        assert.match(
+          html,
+          new RegExp(`<section class="[^"]*\\bplugin-panel\\b[^"]*" id="${name}" role="tabpanel" aria-labelledby="tab-${name}"${panelTabIndex}>`),
+          `${plugin.slug}/${lang}: ${name} tabpanel relationship`,
+        );
+      }
+      assert.equal((html.match(/src="\/assets\/plugin-tabs\.js"/g) || []).length, 1);
+      assert.ok(!/role="tabpanel"[^>]*\bhidden\b/.test(html), 'inactive panels stay readable without JavaScript');
+      for (const panelHeading of [c.aboutTitle, c.instructionTitle, c.feedback.title, c.videos.title]) {
+        assert.ok(html.includes(escapeHtml(panelHeading)), `${plugin.slug}/${lang}: missing panel heading ${panelHeading}`);
+      }
+    }
+  }
+});
+
+test('feedback tabs open the correct prefilled official GitHub form for the plugin', () => {
+  const forms = [
+    ['bug_report.yml', '[Bug]:', 'bugTitle', 'bugText'],
+    ['question.yml', '[Question]:', 'questionTitle', 'questionText'],
+    ['feature_request.yml', '[Feature]:', 'ideaTitle', 'ideaText'],
+  ];
+  for (const plugin of revitPlugins) {
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const fb = ui[lang].catalogue.feedback;
+      const start = html.indexOf('id="feedback" role="tabpanel"');
+      const end = html.indexOf('id="videos" role="tabpanel"', start);
+      assert.ok(start > 0 && end > start, `${plugin.slug}/${lang}: feedback panel missing`);
+      const section = html.slice(start, end);
+      assert.ok(section.includes(`<p class="kicker">${escapeHtml(fb.kicker)}</p>`));
+      assert.ok(section.includes(`<h2>${escapeHtml(fb.title)}</h2>`));
+      assert.ok(section.includes(escapeHtml(fb.lead)));
+      assert.ok(section.includes(escapeHtml(fb.note)));
+      assert.ok(!section.includes('<form'), 'static feedback links must not pretend to submit a form');
+      const links = [...section.matchAll(/<a class="feedback-card" href="([^"]+)" target="_blank" rel="noopener noreferrer">/g)];
+      assert.equal(links.length, 3, `${plugin.slug}/${lang}: three feedback actions`);
+      for (const [index, [template, prefix, titleKey, textKey]] of forms.entries()) {
+        const url = new URL(decodeEntities(links[index][1]));
+        assert.equal(`${url.origin}${url.pathname}`, 'https://github.com/BimContour/bimcontour-revit-plugins/issues/new');
+        assert.equal(url.searchParams.get('template'), template, `${plugin.slug}/${lang}: ${template}`);
+        assert.equal(url.searchParams.get('title'), `${prefix} ${plugin.name.en}`, `${plugin.slug}/${lang}: prefilled title`);
+        assert.ok(section.includes(`<strong>${escapeHtml(fb[titleKey])}</strong>`), `${plugin.slug}/${lang}: ${titleKey}`);
+        assert.ok(section.includes(`<span>${escapeHtml(fb[textKey])}</span>`), `${plugin.slug}/${lang}: ${textKey}`);
+      }
+    }
+  }
+});
+
+test('video tabs show official videos when present and an honest empty state otherwise', () => {
+  assert.ok(Object.values(revitPluginVideos).every((videos) => Array.isArray(videos)));
+  assert.equal(Object.values(revitPluginVideos).flat().length, 0, 'no official plugin videos are published yet');
+  for (const plugin of revitPlugins) {
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const vids = ui[lang].catalogue.videos;
+      const start = html.indexOf('id="videos" role="tabpanel"');
+      const end = html.indexOf('<script src="/assets/plugin-tabs.js"', start);
+      assert.ok(start > 0 && end > start, `${plugin.slug}/${lang}: videos panel missing`);
+      const section = html.slice(start, end);
+      assert.ok(section.includes(`<p class="kicker">${escapeHtml(vids.kicker)}</p>`));
+      assert.ok(section.includes(`<h2>${escapeHtml(vids.title)}</h2>`));
+      assert.ok(section.includes(escapeHtml(vids.lead)));
+      const videos = revitPluginVideos[plugin.slug] ?? [];
+      if (videos.length === 0) {
+        assert.ok(section.includes('class="video-empty"'), `${plugin.slug}/${lang}: empty video state`);
+        assert.ok(section.includes(`<h3>${escapeHtml(vids.emptyTitle)}</h3>`));
+        assert.ok(section.includes(`<p>${escapeHtml(vids.emptyText)}</p>`));
+        assert.ok(section.includes(`class="btn--text video-empty__action" href="#feedback">${escapeHtml(vids.suggestAction)}`));
+        assert.ok(!section.includes('class="video-grid"'));
+      } else {
+        assert.ok(section.includes('class="video-grid"'));
+        for (const video of videos) {
+          assert.match(video.url, /^https:\/\//);
+          assert.ok(section.includes(`href="${escapeHtml(video.url)}"`));
+          assert.ok(section.includes(`<strong>${escapeHtml(video.title[lang])}</strong>`));
+        }
+      }
+    }
+  }
 });
 
 test('retired standalone websites serve the shared bilingual BimContour template', () => {
