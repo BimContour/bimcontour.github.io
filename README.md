@@ -37,7 +37,7 @@ Every plugin page uses the portal header, footer, hero, cards, and stylesheet. I
 
 | Tab (RU / EN) | Content |
 |---|---|
-| **Описание** / Description | The default tab: the short official description of what the plugin does, in both languages. |
+| **Описание** / Description | The default tab, in three parts: **«Какую боль решает» / The problem it solves**, **«Зачем он нужен» / Why you need it**, and **«Описание» / What the plugin does** with the short official capabilities description. |
 | **Руководство пользователя** / User guide | A genuine screenshot of the plugin window, then the complete **Инструкция**: a table of contents and every chapter of the plugin’s official guide. All 25 plugins are covered; there are currently 100 chapters across them. |
 | **Оставить обратную связь** / Leave feedback | Three actionable links to the official GitHub issue forms: bug report, usage question, and improvement idea. The current English plugin name is prefilled into each form title. The form itself is hosted by GitHub; the static portal stores or sends no feedback data. |
 | **Видеоматериалы** / Videos | Official video guides and demonstrations when available; otherwise a clear empty state with a link to suggest a video through the feedback tab. No official videos have been published yet. |
@@ -45,6 +45,12 @@ Every plugin page uses the portal header, footer, hero, cards, and stylesheet. I
 The tab bar is keyboard accessible (arrow keys, Home and End), updates the URL hash, and keeps the selected tab visible. Existing direct links such as `#instruction`, `#feedback`, `#videos` and chapter anchors reopen the right tab and scroll below the sticky bar. On phones and narrow tablets the four names form a visible two-column grid; wider screens show a single row. Without JavaScript the tab bar is hidden and all four panels remain readable in normal document flow.
 
 The source guides come from the plugin team in Russian; English pages keep the original guide text and label interface elements as such, with a visible note explaining the language.
+
+### Pain, value and official description
+
+The default Description tab answers three questions in order. **«Какую боль решает» / The problem it solves** describes the practical routine, risk, or missing Revit capability that makes the work difficult. **«Зачем он нужен» / Why you need it** explains the outcome for the BIM team and the plugin’s approach to that problem. **«Описание» / What the plugin does** keeps the short official functional description from the generated plugin record. The first two blocks are editorial product copy, not claims of new functionality: their facts come from the synchronized official `docs-for-user` guides.
+
+The bilingual pain-and-value paragraphs for all 25 plugins live in `src/revit-plugin-narrative.mjs`, keyed by the same slug as the generated plugin records. The block headings live in `src/content.mjs` (`painTitle`, `whyTitle`, `aboutKicker`, `aboutTitle`). The build escapes the copy as plain text and fails if a plugin has no narrative in either language. Tests also require every paragraph to be unique, complete, and localized. When a plugin’s capabilities change, update its official description and guides through the synchronizer and review the editorial narrative against them. When adding a plugin, add its narrative entry before building.
 
 ### Plugin data and guide snapshot
 
@@ -118,15 +124,16 @@ Repository documentation, code comments, and commit messages are written in Engl
 
 | Path | Purpose |
 |---|---|
-| `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue and tab labels, feedback copy, and video empty states |
+| `src/content.mjs` | Groups, all eight project records, and every RU / EN interface string, including catalogue, description-block and tab labels, feedback copy, and video empty states |
 | `src/revit-plugins.mjs` | Generated Revit catalogue metadata and source revision |
 | `src/revit-plugins/` | Committed snapshot of official module guides |
+| `src/revit-plugin-narrative.mjs` | Manually maintained RU / EN descriptions of the practical pain and the value of each plugin |
 | `src/revit-plugin-extras.mjs` | Manually maintained registries for interface screenshot captions and official public video materials |
-| `scripts/build.mjs` | Static generator: project pages, searchable catalogue, tabbed plugin pages, rendered manual, feedback actions, sitemap, robots.txt, 404 |
+| `scripts/build.mjs` | Static generator: project pages, searchable catalogue, tabbed plugin pages with pain/value descriptions, rendered manual, feedback actions, sitemap, robots.txt, 404 |
 | `scripts/sync-revit-plugins.mjs` | Imports the catalogue and guides from the official plugin checkout; supports `--check` |
 | `src/styles.css` | Responsive design system for the portal, catalogue, plugin pages, and manual typography |
 | `src/assets/` | Logo, favicon, Open Graph artwork, progressive enhancements for catalogue search/filters and plugin tabs, and `plugin-shots/` with committed official interface screenshots |
-| `tests/portal.test.mjs` | Content invariants, full guide coverage, tab relationships, feedback targets, video states, screenshot assets and captions, generated output, metadata, sitemap, aliases, and broken-link checks |
+| `tests/portal.test.mjs` | Content invariants, narrative coverage and order, full guide coverage, tab relationships, feedback targets, video states, screenshot assets and captions, generated output, metadata, sitemap, aliases, and broken-link checks |
 | `dist/` | Generated output (git-ignored); never edit it by hand |
 
 To update a project, edit its record in `src/content.mjs` and run `npm test`. When adding a project:
@@ -136,7 +143,7 @@ To update a project, edit its record in `src/content.mjs` and run `npm test`. Wh
 3. Add its icon to `ICONS` in `scripts/build.mjs` if a new icon is needed.
 4. Update the project count and any changed metrics in the hero copy and Open Graph artwork when they stop being accurate.
 
-Plugin descriptions, names, and guides are not edited in `src/content.mjs`: change them in the official plugin repository and run the synchroniser. Interface screenshots and videos are portal-only material and are maintained in `src/revit-plugin-extras.mjs` as described above. After a release or metrics change, update the installer version in `src/content.mjs`, the counts where they appear, and `src/assets/og.svg`, then render `src/assets/og.png` at 1200 × 630.
+Official descriptions, names, and guides are not edited in `src/content.mjs`: change them in the official plugin repository and run the synchroniser. The pain-and-value narrative is portal editorial copy in `src/revit-plugin-narrative.mjs`, while screenshots and videos are maintained in `src/revit-plugin-extras.mjs`, as described above. After a release or metrics change, update the installer version in `src/content.mjs`, the counts where they appear, and `src/assets/og.svg`, then render `src/assets/og.png` at 1200 × 630.
 
 Facts are sourced from the public repositories and their READMEs. The overview is dated 2026-12-26. The MCP review deliberately highlights that the documented default “Power mode” allows model mutations and C# execution through `send_code`.
 
