@@ -12,6 +12,7 @@ import {
   revitPlugins,
 } from '../src/revit-plugins.mjs';
 import { revitPluginScreenshots, revitPluginVideos } from '../src/revit-plugin-extras.mjs';
+import { revitPluginNarratives } from '../src/revit-plugin-narrative.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -540,6 +541,58 @@ test('every plugin page renders its complete description and full Инструк
   const panel = read(pluginPagePath('panel-to-wall', 'ru'));
   assert.ok(panel.includes('&lt;NewWallTypeNamePrefix&gt;'));
   assert.ok(!panel.includes('<NewWallTypeNamePrefix>'));
+});
+
+test('every plugin has a distinct bilingual pain-and-value narrative', () => {
+  assert.deepEqual(Object.keys(revitPluginNarratives).sort(), revitPlugins.map((plugin) => plugin.slug).sort());
+  const texts = new Set();
+  for (const plugin of revitPlugins) {
+    const narrative = revitPluginNarratives[plugin.slug];
+    for (const lang of LANGS) {
+      for (const [key, maxLength] of [['pain', 360], ['why', 420]]) {
+        const text = narrative[key][lang];
+        assert.equal(typeof text, 'string', `${plugin.slug}.${key}.${lang}: must be text`);
+        assert.equal(text, text.trim(), `${plugin.slug}.${key}.${lang}: no surrounding whitespace`);
+        assert.ok(text.length >= 100 && text.length <= maxLength, `${plugin.slug}.${key}.${lang}: concise complete paragraph`);
+        assert.ok(!/[<>{}]/.test(text), `${plugin.slug}.${key}.${lang}: plain text only, no template placeholders`);
+        if (lang === 'ru') assert.match(text, /[А-Яа-яЁё]/, `${plugin.slug}.${key}.ru: Russian copy expected`);
+        else assert.ok(!/[А-Яа-яЁё]/.test(text), `${plugin.slug}.${key}.en: English copy expected`);
+        texts.add(text);
+      }
+      assert.notEqual(narrative.pain[lang], narrative.why[lang]);
+    }
+  }
+  assert.equal(texts.size, 100, 'all four editorial paragraphs per plugin are unique');
+});
+
+test('default description tab leads with the pain, then the value, then the official description', () => {
+  for (const plugin of revitPlugins) {
+    const narrative = revitPluginNarratives[plugin.slug];
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const c = ui[lang].catalogue;
+      const start = html.indexOf('<section class="content-section plugin-panel plugin-description is-active"');
+      const end = html.indexOf('id="instruction"', start);
+      assert.ok(start > 0 && end > start, `${plugin.slug}/${lang}: default description panel missing`);
+      const panel = html.slice(start, end);
+      const painHeading = `<h2>${escapeHtml(c.painTitle)}</h2>`;
+      const whyHeading = `<h2>${escapeHtml(c.whyTitle)}</h2>`;
+      const descriptionHeading = `<h2 id="plugin-description-title">${escapeHtml(c.aboutTitle)}</h2>`;
+      const painIndex = panel.indexOf(painHeading);
+      const whyIndex = panel.indexOf(whyHeading);
+      const descriptionIndex = panel.indexOf(descriptionHeading);
+      assert.ok(painIndex > 0 && whyIndex > painIndex && descriptionIndex > whyIndex, `${plugin.slug}/${lang}: pain → value → description order`);
+      assert.ok(panel.includes('<article class="plugin-value-card plugin-value-card--pain">'));
+      assert.ok(panel.includes(`<p>${escapeHtml(narrative.pain[lang])}</p>`), `${plugin.slug}/${lang}: pain paragraph`);
+      assert.ok(panel.includes('<article class="plugin-value-card plugin-value-card--why">'));
+      assert.ok(panel.includes(`<p>${escapeHtml(narrative.why[lang])}</p>`), `${plugin.slug}/${lang}: value paragraph`);
+      assert.ok(panel.includes(`<p class="kicker">${escapeHtml(c.aboutKicker)}</p>`));
+      assert.ok(panel.includes(`<section class="plugin-description-copy" aria-labelledby="plugin-description-title">`));
+      assert.ok(panel.includes(`<p class="prose">${escapeHtml(plugin.description[lang])}</p>`), `${plugin.slug}/${lang}: official capabilities description`);
+      assert.ok(!panel.includes('manual-gallery'), `${plugin.slug}/${lang}: screenshots stay in the guide tab`);
+      assert.ok(!panel.includes('[object Object]'));
+    }
+  }
 });
 
 test('each plugin page uses four progressively enhanced tabs with linked tabpanels', () => {

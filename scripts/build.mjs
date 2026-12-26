@@ -24,6 +24,7 @@ import {
   revitPlugins,
 } from '../src/revit-plugins.mjs';
 import { revitPluginScreenshots, revitPluginVideos } from '../src/revit-plugin-extras.mjs';
+import { revitPluginNarratives } from '../src/revit-plugin-narrative.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -742,6 +743,13 @@ function pluginPageBody(plugin, lang, t) {
               <div><strong>${escapeHtml(sc.emptyTitle)}</strong><p>${escapeHtml(sc.emptyText)}</p></div>
             </div>
           </section>`;
+  const narrative = revitPluginNarratives[plugin.slug];
+  if (!narrative) throw new Error(`${plugin.slug}: description narrative is missing`);
+  const narrativeText = (key) => {
+    const text = narrative[key]?.[lang];
+    if (typeof text !== 'string' || !text.trim()) throw new Error(`${plugin.slug}: ${key}.${lang} narrative is missing`);
+    return text.trim();
+  };
   const tabs = [
     { name: 'description', label: c.tabDescription, glyph: pluginIcon('information-outline', 18) },
     { name: 'instruction', label: c.tabGuide, glyph: icon('book', 17) },
@@ -802,9 +810,23 @@ function pluginPageBody(plugin, lang, t) {
     <div class="container project-layout plugin-tab-layout">
       <div class="project-main">
         <section class="content-section plugin-panel plugin-description is-active" id="description" role="tabpanel" aria-labelledby="tab-description" tabindex="0">
-          <p class="kicker">${escapeHtml(c.aboutKicker)}</p>
-          <h2>${escapeHtml(c.aboutTitle)}</h2>
-          <p class="prose">${escapeHtml(plugin.description[lang])}</p>
+          <div class="plugin-value-cards">
+            <article class="plugin-value-card plugin-value-card--pain">
+              <span class="plugin-value-card__icon" aria-hidden="true">${pluginIcon('alert-circle-outline', 24)}</span>
+              <h2>${escapeHtml(c.painTitle)}</h2>
+              <p>${escapeHtml(narrativeText('pain'))}</p>
+            </article>
+            <article class="plugin-value-card plugin-value-card--why">
+              <span class="plugin-value-card__icon" aria-hidden="true">${pluginIcon('check-decagram-outline', 24)}</span>
+              <h2>${escapeHtml(c.whyTitle)}</h2>
+              <p>${escapeHtml(narrativeText('why'))}</p>
+            </article>
+          </div>
+          <section class="plugin-description-copy" aria-labelledby="plugin-description-title">
+            <p class="kicker">${escapeHtml(c.aboutKicker)}</p>
+            <h2 id="plugin-description-title">${escapeHtml(c.aboutTitle)}</h2>
+            <p class="prose">${escapeHtml(plugin.description[lang])}</p>
+          </section>
         </section>
         <section class="content-section plugin-panel manual" id="instruction" role="tabpanel" aria-labelledby="tab-instruction">
           <p class="kicker">${escapeHtml(c.instructionKicker)}</p>
