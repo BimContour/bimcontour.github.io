@@ -38,6 +38,11 @@ for (const lang of LANGS) {
   }
 }
 
+const legacyRoutes = [
+  ['/bimcontour-bi/', 'ru', '/projects/bimcontour-bi/'],
+  ['/bimcontour-bi/en/', 'en', '/en/projects/bimcontour-bi/'],
+];
+
 function allHtmlFiles(directory = DIST) {
   const files = [];
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -103,7 +108,7 @@ test('MCP points to its real home inside Revit Template and carries the safety w
 });
 
 test('expected static routes and assets are generated', () => {
-  assert.equal(allHtmlFiles().length, 19, '18 indexable pages plus 404.html');
+  assert.equal(allHtmlFiles().length, 19 + legacyRoutes.length, '18 canonical pages, two BI aliases and 404.html');
   assert.equal(fs.existsSync(path.join(DIST, 'projects', 'bimcontour-site')), false);
   assert.equal(fs.existsSync(path.join(DIST, 'en', 'projects', 'bimcontour-site')), false);
   for (const [route] of palette) {
@@ -225,12 +230,33 @@ test('quick starts contain the commands and warnings users actually need', () =>
   assert.ok(viewer.includes('Three.js'));
   const plugins = read(pagePath('bimcontour-revit-plugins', 'ru'));
   assert.ok(plugins.includes('18 плагинов'));
-  assert.ok(plugins.includes('v1.0.2'));
+  assert.ok(plugins.includes('v1.0.3'));
   assert.ok(plugins.includes('https://github.com/BimContour/bimcontour-revit-plugins/releases/latest'));
   const mcp = read(pagePath('mcp', 'en'));
   assert.ok(mcp.includes('Power mode'));
   assert.ok(mcp.includes('101'));
   assert.ok(mcp.includes('C:\\\\Users\\\\&lt;user&gt;'));
+});
+
+test('legacy BI website serves the shared bilingual BimContour template', () => {
+  const bi = projectBySlug.get('bimcontour-bi');
+  assert.equal(bi.legacyAlias, 'bimcontour-bi');
+  assert.equal(bi.official, undefined);
+  const sitemap = read('sitemap.xml');
+  for (const [alias, lang, canonicalPath] of legacyRoutes) {
+    const html = read(`${alias.slice(1)}index.html`);
+    const t = ui[lang];
+    assert.match(html, new RegExp(`<html lang="${t.htmlLang}">`), `${alias}: language`);
+    assert.ok(html.includes('<meta name="robots" content="noindex, follow">'), `${alias}: noindex`);
+    assert.ok(html.includes(`rel="canonical" href="${SITE_ORIGIN}${canonicalPath}"`), `${alias}: canonical`);
+    assert.ok(html.includes('href="/assets/styles.css"'), `${alias}: shared stylesheet`);
+    assert.ok(html.includes('src="/assets/logo.svg"'), `${alias}: shared logo`);
+    assert.ok(html.includes('class="site-header"'), `${alias}: shared header`);
+    assert.ok(html.includes(`<h1>${escapeHtml(bi.name[lang])}</h1>`), `${alias}: project heading`);
+    assert.ok(html.includes(escapeHtml(bi.overview[0][lang])), `${alias}: project copy`);
+    assert.ok(!html.includes('href="styles.css"'), `${alias}: old standalone stylesheet must not be used`);
+    assert.ok(!sitemap.includes(`${SITE_ORIGIN}${alias}`), `${alias}: compatibility alias must stay out of sitemap`);
+  }
 });
 
 test('all internal href and src references resolve to generated files', () => {

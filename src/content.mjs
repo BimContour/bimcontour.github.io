@@ -1,12 +1,14 @@
 // Single source of truth for portal content. RU is the primary locale, EN is the full translation.
 // A project without a separate repository (MCP) links to its sources inside Revit Template.
+// `legacyAlias` keeps an old standalone project-site path on the same template without
+// adding the alias to the canonical sitemap.
 
 const L = (ru, en) => ({ ru, en });
 
 export const SITE_ORIGIN = 'https://bimcontour.github.io';
 export const GITHUB_ORG = 'https://github.com/BimContour';
 export const PORTAL_REPO = 'https://github.com/BimContour/bimcontour.github.io';
-export const UPDATED = '2026-12-23';
+export const UPDATED = '2026-12-26';
 
 export const groups = [
   {
@@ -44,6 +46,7 @@ export const groups = [
 export const projects = [
   {
     slug: 'bimcontour-bi',
+    legacyAlias: 'bimcontour-bi',
     group: 'analytics',
     icon: 'chart',
     name: L('BimContour BI', 'BimContour BI'),
@@ -110,12 +113,6 @@ export const projects = [
         'Open http://localhost:8790 for the synthetic demo. For live models, start Storage on port 8788 and export a model with the Exporter.',
       ),
     },
-    official: [
-      {
-        label: L('Официальный сайт BimContour BI', 'Official BimContour BI website'),
-        url: 'https://bimcontour.github.io/bimcontour-bi/',
-      },
-    ],
     repo: 'https://github.com/BimContour/bimcontour-bi',
     repoLabel: 'BimContour/bimcontour-bi',
     related: ['revit-data-exporter', 'bimcontour-storage', 'bi-platform', 'bim-viewer'],
@@ -347,8 +344,8 @@ export const projects = [
         'Modelling and model care: walls by face, smart contours, smart tags, and other production modules.',
       ),
       L(
-        'Один установщик BimContour.Revit.Setup для всех поддерживаемых версий Revit; в GitHub Releases опубликован релиз v1.0.2.',
-        'One BimContour.Revit.Setup installer for every supported Revit version; v1.0.2 is published in GitHub Releases.',
+        'Один установщик BimContour.Revit.Setup для всех поддерживаемых версий Revit; в GitHub Releases опубликован релиз v1.0.3.',
+        'One BimContour.Revit.Setup installer for every supported Revit version; v1.0.3 is published in GitHub Releases.',
       ),
     ],
     chips: [L('18 плагинов', '18 plugins'), L('Revit 2022–2027', 'Revit 2022–2027'), L('Один установщик', 'One installer')],

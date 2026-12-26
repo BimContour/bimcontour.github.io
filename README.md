@@ -21,7 +21,9 @@ The portal is a zero-dependency static site generated with Node.js. Each project
 | BimContour MCP | part of [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template/tree/main/src/BimContour.Revit.Mcp) | [bimcontour.github.io/projects/mcp](https://bimcontour.github.io/projects/mcp/) |
 | BimContour Viewer 3D | [bimcontour-viewer](https://github.com/BimContour/bimcontour-viewer) | [bimcontour.github.io/projects/bim-viewer](https://bimcontour.github.io/projects/bim-viewer/) |
 
-The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and links to [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) only as an official destination for the plugins. Existing project websites, including [the BimContour BI website](https://bimcontour.github.io/bimcontour-bi/), remain linked from the relevant reviews.
+The portal is the single source of the BimContour project-card template and renders every project page in Russian and English. The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and links to [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) only as an official destination for the plugins.
+
+The former standalone `/bimcontour-bi/` website is retired. Its address remains a compatibility alias rendered from this portal's template in both languages (`/bimcontour-bi/` and `/bimcontour-bi/en/`), with a canonical URL pointing to the project page and `noindex` metadata so only the canonical pages appear in the sitemap.
 
 ## Local development
 

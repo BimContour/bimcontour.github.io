@@ -75,6 +75,8 @@ function icon(name, size = 20, stroke = 1.8) {
 
 const homePath = (lang) => (lang === 'en' ? '/en/' : '/');
 const projectPath = (slug, lang) => `${lang === 'en' ? '/en' : ''}/projects/${slug}/`;
+const legacyProjectPath = (project, lang) =>
+  project.legacyAlias ? `/${project.legacyAlias}/${lang === 'en' ? 'en/' : ''}` : null;
 
 function localizeHref(href, lang) {
   if (lang === 'en' && (href.startsWith('/projects/') || href.startsWith('/#') || href === '/')) {
@@ -592,7 +594,7 @@ function buildHome(lang) {
   });
 }
 
-function buildProject(project, lang) {
+function buildProject(project, lang, { noindex = false } = {}) {
   const t = ui[lang];
   const name = project.name[lang];
   const title = lang === 'ru' ? `${name} — BimContour | веб-обзор проекта` : `${name} — BimContour | project web review`;
@@ -605,6 +607,7 @@ function buildProject(project, lang) {
     enPath: projectPath(project.slug, 'en'),
     body: projectPageBody(project, lang, t),
     bodyId: 'top',
+    noindex,
   });
 }
 
@@ -673,11 +676,17 @@ function main() {
   fs.cpSync(path.join(SRC, 'assets'), path.join(DIST, 'assets'), { recursive: true });
   fs.copyFileSync(path.join(SRC, 'styles.css'), path.join(DIST, 'assets', 'styles.css'));
 
+  let legacyAliases = 0;
   for (const lang of LANGS) {
     write(homePath(lang), buildHome(lang));
     for (const project of projects) {
       const output = `${projectPath(project.slug, lang)}index.html`;
       write(output, buildProject(project, lang));
+      const legacyPath = legacyProjectPath(project, lang);
+      if (legacyPath) {
+        write(legacyPath, buildProject(project, lang, { noindex: true }));
+        legacyAliases += 1;
+      }
     }
   }
   write('404.html', buildNotFound());
@@ -687,7 +696,8 @@ function main() {
     `User-agent: *\nAllow: /\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`,
   );
   write('.nojekyll', '');
+  return legacyAliases;
 }
 
-main();
-console.log(`Built ${2 + projects.length * 2} pages into ${DIST}`);
+const legacyAliases = main();
+console.log(`Built ${2 + projects.length * 2 + legacyAliases} pages into ${DIST}`);
