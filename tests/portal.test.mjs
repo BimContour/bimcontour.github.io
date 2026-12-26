@@ -651,7 +651,7 @@ test('video tabs show official videos when present and an honest empty state oth
 
 test('official interface screenshots are valid, localized PNG assets with captions', () => {
   const entries = Object.entries(revitPluginScreenshots);
-  assert.equal(entries.length, 15, 'fifteen official captures are available for reuse');
+  assert.equal(entries.length, 25, 'every current plugin has a genuine interface capture');
   let total = 0;
   for (const [slug, screenshots] of entries) {
     assert.ok(revitPluginBySlug.has(slug), `${slug}: screenshot target is not a current plugin`);
@@ -672,21 +672,10 @@ test('official interface screenshots are valid, localized PNG assets with captio
       assert.ok(bytes.length > 15_000 && bytes.length < 400_000, `${slug}: reasonable screenshot weight`);
     }
   }
-  assert.equal(total, 15);
+  assert.equal(total, 25);
   assert.equal(new Set(entries.flatMap(([, shots]) => shots.map((shot) => shot.src))).size, total);
   const withoutScreenshots = revitPlugins.filter((plugin) => !revitPluginScreenshots[plugin.slug]).map((plugin) => plugin.slug);
-  assert.deepEqual(withoutScreenshots, [
-    'filter-assigner',
-    'curtain-wall-rounding',
-    'cutoff',
-    'element-area',
-    'element-volume',
-    'mullion-merge',
-    'panel-to-wall',
-    'railing-flip',
-    'smart-contour',
-    'smart-marks',
-  ]);
+  assert.deepEqual(withoutScreenshots, []);
 });
 
 test('user guide tabs show screenshots before the contents or an explicit empty state', () => {
