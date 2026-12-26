@@ -38,11 +38,13 @@ Every plugin page uses the portal header, footer, hero, cards, and stylesheet. I
 | Tab (RU / EN) | Content |
 |---|---|
 | **Описание** / Description | The default tab, in three parts: **«Какую боль решает» / The problem it solves**, **«Зачем он нужен» / Why you need it**, and **«Описание» / What the plugin does** with the short official capabilities description. |
-| **Руководство пользователя** / User guide | A genuine screenshot of the plugin window, then the complete **Инструкция**: a table of contents and every chapter of the plugin’s official guide. All 25 plugins are covered; there are currently 100 chapters across them. |
+| **Руководство пользователя** / User guide | A genuine screenshot of the plugin window, the chapter contents, and the complete **Инструкция**. All 25 plugins are covered; there are currently 100 chapters across them. |
 | **Оставить обратную связь** / Leave feedback | Three actionable links to the official GitHub issue forms: bug report, usage question, and improvement idea. The current English plugin name is prefilled into each form title. The form itself is hosted by GitHub; the static portal stores or sends no feedback data. |
 | **Видеоматериалы** / Videos | Official video guides and demonstrations when available; otherwise a clear empty state with a link to suggest a video through the feedback tab. No official videos have been published yet. |
 
 The tab bar is keyboard accessible (arrow keys, Home and End), updates the URL hash, and keeps the selected tab visible. Existing direct links such as `#instruction`, `#feedback`, `#videos` and chapter anchors reopen the right tab and scroll below the sticky bar. On phones and narrow tablets the four names form a visible two-column grid; wider screens show a single row. Without JavaScript the tab bar is hidden and all four panels remain readable in normal document flow.
+
+On wide screens (viewport wider than 940 px) the User guide tab moves its chapter contents into the sticky right sidebar, replacing the installation and plugin-facts cards while that tab is open. The contents stay beside the article during scrolling and highlight the chapter currently being read; the installation and facts cards return on the other tabs. A long list scrolls inside the sidebar, stays within the viewport, and automatically reveals the active link. At 940 px and below — and without JavaScript — the same navigation is rendered inline before the chapters, and the sidebar copy stays hidden. Both copies link to the identical chapter anchors; `src/assets/plugin-tabs.js` switches the layout state and runs the scroll spy.
 
 The source guides come from the plugin team in Russian; English pages keep the original guide text and label interface elements as such, with a visible note explaining the language.
 
@@ -133,7 +135,7 @@ Repository documentation, code comments, and commit messages are written in Engl
 | `scripts/sync-revit-plugins.mjs` | Imports the catalogue and guides from the official plugin checkout; supports `--check` |
 | `src/styles.css` | Responsive design system for the portal, catalogue, plugin pages, and manual typography |
 | `src/assets/` | Logo, favicon, Open Graph artwork, progressive enhancements for catalogue search/filters and plugin tabs, and `plugin-shots/` with committed official interface screenshots |
-| `tests/portal.test.mjs` | Content invariants, narrative coverage and order, full guide coverage, tab relationships, feedback targets, video states, screenshot assets and captions, generated output, metadata, sitemap, aliases, and broken-link checks |
+| `tests/portal.test.mjs` | Content invariants, narrative coverage and order, full guide coverage, inline and sidebar contents navigation, tab relationships, feedback targets, video states, screenshot assets and captions, generated output, metadata, sitemap, aliases, and broken-link checks |
 | `dist/` | Generated output (git-ignored); never edit it by hand |
 
 To update a project, edit its record in `src/content.mjs` and run `npm test`. When adding a project:

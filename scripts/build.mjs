@@ -834,7 +834,7 @@ function pluginPageBody(plugin, lang, t) {
           <p class="prose manual-intro">${escapeHtml(fill(c.instructionLead, guide.length))}</p>
           ${languageNote}
           ${screenshotsContent}
-          <nav class="manual-toc" aria-labelledby="manual-contents-title">
+          <nav class="manual-toc manual-toc--inline" aria-labelledby="manual-contents-title">
             <p class="manual-toc__title" id="manual-contents-title">${icon('book', 16)} ${escapeHtml(c.contents)}</p>
             <ol>
               ${toc}
@@ -861,6 +861,15 @@ function pluginPageBody(plugin, lang, t) {
         </section>
       </div>
       <aside class="project-aside">
+        <nav class="manual-toc manual-toc--side" aria-labelledby="manual-side-contents-title" data-manual-toc>
+          <div class="manual-toc__head">
+            <p class="manual-toc__title" id="manual-side-contents-title">${icon('book', 16)} ${escapeHtml(c.contents)}</p>
+            <span class="manual-toc__count" role="img" aria-label="${escapeHtml(fill(c.factGuidesValue, guide.length))}">${guide.length}</span>
+          </div>
+          <ol>
+            ${toc}
+          </ol>
+        </nav>
         <section class="side-card side-card--official" aria-label="${escapeHtml(c.installationKicker)}">
           <p class="side-kicker">${escapeHtml(c.installationKicker)}</p>
           <div class="official-list">

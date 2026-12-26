@@ -47,6 +47,8 @@
       return panel ? { name: panel.id, target } : null;
     };
 
+    let afterActivate = () => {};
+
     const activate = (name, { focus = false, updateUrl = false, scroll = false, target = null } = {}) => {
       const index = names.indexOf(name);
       if (index < 0) return;
@@ -57,6 +59,7 @@
         panels[tabIndex].hidden = !selected;
         panels[tabIndex].classList.toggle('is-active', selected);
       });
+      root.dataset.activeTab = name;
       if (updateUrl) {
         const next = name === defaultName ? `${location.pathname}${location.search}` : `#${name}`;
         history.replaceState(history.state, '', next);
@@ -73,6 +76,7 @@
           requestAnimationFrame(() => revealTab(tabs[index]));
         });
       }
+      afterActivate(name);
     };
 
     tabs.forEach((tab, index) => {
@@ -96,6 +100,63 @@
       const destination = resolveLocation();
       if (destination) activate(destination.name, { scroll: true, target: destination.target });
     });
+
+    // On wide screens the guide contents live in the sticky sidebar. Highlight
+    // the chapter currently under the sticky tabs and keep that link visible
+    // when a long table of contents has its own scroll area.
+    const sideToc = root.querySelector('[data-manual-toc]');
+    const tocList = sideToc?.querySelector('ol') ?? null;
+    const tocLinks = sideToc ? [...sideToc.querySelectorAll('a[href^="#chapter-"]')] : [];
+    const tocTargets = tocLinks
+      .map((link) => ({ link, target: document.getElementById(safeDecode(link.hash.slice(1))) }))
+      .filter(({ target }) => target);
+    let activeTocId = null;
+    let tocFrame = 0;
+
+    const updateTocActive = () => {
+      if (root.dataset.activeTab !== 'instruction' || tocTargets.length === 0) return;
+      if (window.matchMedia('(max-width: 940px)').matches) return;
+      const tabbarBottom = tabbar ? tabbar.getBoundingClientRect().bottom : 0;
+      // Switch a little before the heading reaches the anchor line so the
+      // current chapter is already highlighted on the final scroll frame.
+      const threshold = Math.max(tabbarBottom, 0) + 72;
+      let current = null;
+      for (const item of tocTargets) {
+        if (item.target.getBoundingClientRect().top <= threshold) current = item.target;
+        else break;
+      }
+      const page = document.documentElement;
+      if (window.innerHeight + window.scrollY >= page.scrollHeight - 2) current = tocTargets[tocTargets.length - 1].target;
+      const nextId = current?.id ?? null;
+      if (nextId === activeTocId) return;
+      activeTocId = nextId;
+      let activeLink = null;
+      for (const item of tocTargets) {
+        if (item.target === current) {
+          item.link.setAttribute('aria-current', 'location');
+          activeLink = item.link;
+        } else {
+          item.link.removeAttribute('aria-current');
+        }
+      }
+      if (activeLink && tocList && tocList.scrollHeight > tocList.clientHeight) {
+        const listRect = tocList.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        if (linkRect.top < listRect.top + 8) tocList.scrollTop -= listRect.top + 8 - linkRect.top;
+        else if (linkRect.bottom > listRect.bottom - 8) tocList.scrollTop += linkRect.bottom - (listRect.bottom - 8);
+      }
+    };
+
+    const scheduleTocUpdate = () => {
+      if (tocFrame) return;
+      tocFrame = requestAnimationFrame(() => {
+        tocFrame = 0;
+        updateTocActive();
+      });
+    };
+    afterActivate = scheduleTocUpdate;
+    window.addEventListener('scroll', scheduleTocUpdate, { passive: true });
+    window.addEventListener('resize', scheduleTocUpdate);
 
     const initial = resolveLocation();
     if (initial) activate(initial.name, { scroll: Boolean(location.hash), target: initial.target });
