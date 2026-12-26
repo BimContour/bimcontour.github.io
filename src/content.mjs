@@ -305,6 +305,7 @@ export const projects = [
   },
   {
     slug: 'bimcontour-revit-plugins',
+    legacyAlias: 'bimcontour-site',
     group: 'revit',
     icon: 'grid',
     name: L('BimContour Revit Plugins', 'BimContour Revit Plugins'),
@@ -322,8 +323,8 @@ export const projects = [
         'BimContour Revit Plugins is the repository of production modules and the installer for Autodesk Revit 2022–2027. The plugins use the Nice3point.Revit stack and share one platform: the template is included as the template submodule and provides the host, ribbon, windows, hot reload, and MCP.',
       ),
       L(
-        'Публичный каталог представляет 18 инструментов — от кодов классификатора и спецификаций до проверки параметров, поиска дублей, расчёта ТЭП, сравнения моделей и умных марок. Исходный код открыт под MIT; в плагинах нет проверок лицензий, ключей активации или обращений к лицензионному сервису.',
-        'The public catalogue presents 18 tools, from classifier codes and schedules to parameter validation, duplicate detection, technical indicators, model comparison, and smart tags. The source is MIT-licensed, and the plugins contain no licence checks, activation keys, or licensing-service calls.',
+        'В набор входят 18 инструментов — от кодов классификатора и спецификаций до проверки параметров, поиска дублей, расчёта ТЭП, сравнения моделей и умных марок. Исходный код открыт под MIT; в плагинах нет проверок лицензий, ключей активации или обращений к лицензионному сервису.',
+        'The suite brings together 18 tools, from classifier codes and schedules to parameter validation, duplicate detection, technical indicators, model comparison, and smart tags. The source is MIT-licensed, and the plugins contain no licence checks, activation keys, or licensing-service calls.',
       ),
     ],
     highlights: [
@@ -358,10 +359,6 @@ export const projects = [
       ),
       steps: [
         L(
-          'Откройте каталог и выберите плагин — его страница ведёт к описанию и релизу.',
-          'Open the catalogue and choose a plugin; its page leads to details and the release.',
-        ),
-        L(
           'Скачайте последний установщик BimContour.Revit.Setup со страницы GitHub Releases.',
           'Download the latest BimContour.Revit.Setup installer from GitHub Releases.',
         ),
@@ -372,10 +369,6 @@ export const projects = [
       ],
     },
     official: [
-      {
-        label: L('Каталог плагинов', 'Plugin catalogue'),
-        url: 'https://bimcontour.github.io/bimcontour-site/',
-      },
       {
         label: L('Релизы и установщик', 'Releases and installer'),
         url: 'https://github.com/BimContour/bimcontour-revit-plugins/releases/latest',
@@ -691,8 +684,8 @@ export const ui = {
           text:
             '18 инструментов для классификации, параметров, проверок, сопровождения модели и моделирования. Установщик один, релиз — в GitHub.',
           actions: [
-            { label: 'Каталог плагинов', href: 'https://bimcontour.github.io/bimcontour-site/', external: true, style: 'primary' },
-            { label: 'Обзор Revit Plugins', href: '/projects/bimcontour-revit-plugins/', style: 'link' },
+            { label: 'Обзор Revit Plugins', href: '/projects/bimcontour-revit-plugins/', style: 'primary' },
+            { label: 'Быстрый старт', href: '/projects/bimcontour-revit-plugins/#quickstart', style: 'link' },
           ],
         },
         {
@@ -855,8 +848,8 @@ export const ui = {
           text:
             '18 tools for classification, parameters, validation, model care, and modelling. One installer, releases on GitHub.',
           actions: [
-            { label: 'Plugin catalogue', href: 'https://bimcontour.github.io/bimcontour-site/', external: true, style: 'primary' },
-            { label: 'Revit Plugins overview', href: '/projects/bimcontour-revit-plugins/', style: 'link' },
+            { label: 'Revit Plugins overview', href: '/projects/bimcontour-revit-plugins/', style: 'primary' },
+            { label: 'Quick start', href: '/projects/bimcontour-revit-plugins/#quickstart', style: 'link' },
           ],
         },
         {
