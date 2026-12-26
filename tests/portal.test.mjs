@@ -509,7 +509,7 @@ test('every plugin page renders its complete description and full Инструк
       const chapterRegex = /<section class="manual-chapter" id="(chapter-\d{2})" aria-labelledby="\1-title">\s*<div class="manual-chapter__head"><span class="manual-chapter__num">(\d{2})<\/span><h3 id="\1-title">([^<]+)<\/h3><\/div>/g;
       const chapters = [...html.matchAll(chapterRegex)];
       assert.equal(chapters.length, guide.length, `${plugin.slug}/${lang}: chapter count`);
-      assert.equal((html.match(/class="manual-toc__num"/g) || []).length, guide.length, `${plugin.slug}/${lang}: table of contents`);
+      assert.equal((html.match(/class="manual-toc__num"/g) || []).length, guide.length * 2, `${plugin.slug}/${lang}: inline and sidebar tables of contents`);
       const withoutScripts = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
       const visibleText = compactText(decodeEntities(withoutScripts.replace(/<[^>]*>/g, ' ')));
       for (const [index, filename] of guide.entries()) {
@@ -731,6 +731,41 @@ test('official interface screenshots are valid, localized PNG assets with captio
   assert.deepEqual(withoutScreenshots, []);
 });
 
+test('every guide exposes the same chapter links inline and in the sidebar contents', () => {
+  const tabsScript = fs.readFileSync(path.join(ROOT, 'src', 'assets', 'plugin-tabs.js'), 'utf8');
+  const styles = fs.readFileSync(path.join(ROOT, 'src', 'styles.css'), 'utf8');
+  assert.ok(tabsScript.includes('root.dataset.activeTab = name'), 'tabs expose the active panel for the sidebar layout');
+  assert.ok(tabsScript.includes("item.link.setAttribute('aria-current', 'location')"), 'scroll spy marks the current chapter');
+  assert.ok(styles.includes('.has-js .plugin-tabs[data-active-tab="instruction"] .manual-toc--side'), 'sidebar contents are shown for the active guide only');
+  assert.ok(styles.includes('.has-js .plugin-tabs[data-active-tab="instruction"] .manual-toc--inline'), 'inline contents yield to the sidebar on wide screens');
+  assert.ok(styles.includes('max-height: calc(100dvh - 181px)'), 'long sidebar contents stay inside the viewport with their own scroll area');
+
+  const hrefs = (navigation) => [...navigation.matchAll(/<a href="#(chapter-\d{2})">/g)].map((match) => match[1]);
+  for (const plugin of revitPlugins) {
+    const expected = guideFiles(plugin.slug).map((_, index) => `chapter-${String(index + 1).padStart(2, '0')}`);
+    for (const lang of LANGS) {
+      const html = read(pluginPagePath(plugin.slug, lang));
+      const c = ui[lang].catalogue;
+      const inline = html.match(/<nav class="manual-toc manual-toc--inline" aria-labelledby="manual-contents-title">([\s\S]*?)<\/nav>/);
+      const side = html.match(/<nav class="manual-toc manual-toc--side" aria-labelledby="manual-side-contents-title" data-manual-toc>([\s\S]*?)<\/nav>/);
+      assert.ok(inline && side, `${plugin.slug}/${lang}: both contents navigations`);
+      assert.deepEqual(hrefs(inline[1]), expected, `${plugin.slug}/${lang}: inline contents match the guide`);
+      assert.deepEqual(hrefs(side[1]), expected, `${plugin.slug}/${lang}: sidebar contents match the guide`);
+      const instructionStart = html.indexOf('id="instruction"');
+      const inlineStart = html.indexOf('<nav class="manual-toc manual-toc--inline"');
+      assert.ok(inlineStart > instructionStart && inlineStart < html.indexOf('class="manual-chapters"', inlineStart), 'inline contents sit between the gallery and chapters');
+      const asideStart = html.indexOf('<aside class="project-aside">');
+      const sideStart = html.indexOf('<nav class="manual-toc manual-toc--side"');
+      const asideEnd = html.indexOf('</aside>', asideStart);
+      assert.ok(asideStart > instructionStart && sideStart > asideStart && sideStart < asideEnd, 'sidebar contents live in the page aside');
+      assert.ok(sideStart < html.indexOf('class="side-card side-card--official"', asideStart), 'sidebar contents come before the installation card');
+      assert.ok(side[1].includes(`id="manual-side-contents-title"`));
+      const countLabel = escapeHtml(c.factGuidesValue.replace('{count}', String(expected.length)));
+      assert.ok(side[1].includes(`aria-label="${countLabel}">${expected.length}</span>`), `${plugin.slug}/${lang}: chapter counter`);
+    }
+  }
+});
+
 test('user guide tabs show screenshots before the contents or an explicit empty state', () => {
   for (const plugin of revitPlugins) {
     const screenshots = revitPluginScreenshots[plugin.slug] ?? [];
@@ -738,7 +773,7 @@ test('user guide tabs show screenshots before the contents or an explicit empty 
       const html = read(pluginPagePath(plugin.slug, lang));
       const sc = ui[lang].catalogue.screenshots;
       const start = html.indexOf('<section class="manual-gallery');
-      const end = html.indexOf('<nav class="manual-toc"', start);
+      const end = html.indexOf('<nav class="manual-toc manual-toc--inline"', start);
       assert.ok(start > html.indexOf('id="instruction"'), `${plugin.slug}/${lang}: gallery belongs to the guide tab`);
       assert.ok(start > 0 && end > start, `${plugin.slug}/${lang}: screenshot gallery missing`);
       const gallery = html.slice(start, end);

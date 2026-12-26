@@ -2976,6 +2976,112 @@ a {
   line-height: 1;
 }
 
+.manual-toc--side {
+  display: none;
+  margin-top: 0;
+  padding: 17px 13px 14px;
+  border: 1px solid #d9e1f3;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #fbfbff 0%, #f2f4fc 100%);
+  box-shadow: 0 16px 34px -28px rgba(9, 24, 54, 0.35);
+}
+
+.manual-toc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 6px 0;
+}
+
+.manual-toc--side .manual-toc__title {
+  font-size: 0.71rem;
+  letter-spacing: 0.09em;
+}
+
+.manual-toc__count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: #e8eaff;
+  color: #5148df;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.manual-toc--side ol {
+  flex: 0 1 auto;
+  min-height: 0;
+  gap: 1px;
+  margin-top: 11px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #c4cdea transparent;
+  scrollbar-width: thin;
+  scroll-padding-block: 8px;
+}
+
+.manual-toc--side ol::-webkit-scrollbar {
+  width: 5px;
+}
+
+.manual-toc--side ol::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: #c4cdea;
+}
+
+.manual-toc--side a {
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 610;
+  line-height: 1.46;
+}
+
+.manual-toc--side .manual-toc__num {
+  min-width: 26px;
+  height: 23px;
+  margin-top: 0;
+  border-radius: 7px;
+  font-size: 0.64rem;
+}
+
+.manual-toc--side a[aria-current="location"] {
+  background: #ffffff;
+  color: #3029b5;
+  font-weight: 720;
+  box-shadow: 0 5px 14px -10px rgba(46, 40, 160, 0.45), inset 0 0 0 1px #d5d9fb;
+}
+
+.manual-toc--side a[aria-current="location"] .manual-toc__num {
+  background: #5148df;
+  color: #ffffff;
+}
+
+@media (min-width: 941px) {
+  .has-js .plugin-tabs[data-active-tab="instruction"] .manual-toc--side {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 181px);
+    max-height: calc(100dvh - 181px);
+  }
+
+  .has-js .plugin-tabs[data-active-tab="instruction"] .manual-toc--inline {
+    display: none;
+  }
+
+  .has-js .plugin-tabs[data-active-tab="instruction"] .project-aside > .side-card {
+    display: none;
+  }
+}
+
 .manual-chapters {
   margin-top: 34px;
 }
