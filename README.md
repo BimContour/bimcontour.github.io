@@ -13,13 +13,13 @@ The portal is a zero-dependency static site generated with Node.js. Each project
 | Project | Source | Web review |
 |---|---|---|
 | BimContour BI | [bimcontour-bi](https://github.com/BimContour/bimcontour-bi) | [bimcontour.github.io/projects/bimcontour-bi](https://bimcontour.github.io/projects/bimcontour-bi/) |
-| BimContour Exporter | [revit-data-exporter](https://github.com/BimContour/revit-data-exporter) | [bimcontour.github.io/projects/revit-data-exporter](https://bimcontour.github.io/projects/revit-data-exporter/) |
+| BimContour Exporter | [bimcontour-exporter](https://github.com/BimContour/bimcontour-exporter) | [bimcontour.github.io/projects/revit-data-exporter](https://bimcontour.github.io/projects/revit-data-exporter/) |
 | BimContour Storage | [bimcontour-storage](https://github.com/BimContour/bimcontour-storage) | [bimcontour.github.io/projects/bimcontour-storage](https://bimcontour.github.io/projects/bimcontour-storage/) |
-| BI Platform | [bi-platform](https://github.com/BimContour/bi-platform) | [bimcontour.github.io/projects/bi-platform](https://bimcontour.github.io/projects/bi-platform/) |
+| BI Platform | [bimcontour-bi-platform](https://github.com/BimContour/bimcontour-bi-platform) | [bimcontour.github.io/projects/bi-platform](https://bimcontour.github.io/projects/bi-platform/) |
 | BimContour Revit Plugins | [bimcontour-revit-plugins](https://github.com/BimContour/bimcontour-revit-plugins) | [bimcontour.github.io/projects/bimcontour-revit-plugins](https://bimcontour.github.io/projects/bimcontour-revit-plugins/) |
 | BimContour Revit Template | [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template) | [bimcontour.github.io/projects/bimcontour-revit-template](https://bimcontour.github.io/projects/bimcontour-revit-template/) |
 | BimContour MCP | part of [bimcontour-revit-template](https://github.com/BimContour/bimcontour-revit-template/tree/main/src/BimContour.Revit.Mcp) | [bimcontour.github.io/projects/mcp](https://bimcontour.github.io/projects/mcp/) |
-| BimContour Viewer 3D | [bim-viewer](https://github.com/BimContour/bim-viewer) | [bimcontour.github.io/projects/bim-viewer](https://bimcontour.github.io/projects/bim-viewer/) |
+| BimContour Viewer 3D | [bimcontour-viewer](https://github.com/BimContour/bimcontour-viewer) | [bimcontour.github.io/projects/bim-viewer](https://bimcontour.github.io/projects/bim-viewer/) |
 
 The public web presence is deliberately not listed as a project: the portal shows eight engineering projects and links to [the plugin catalogue](https://bimcontour.github.io/bimcontour-site/) only as an official destination for the plugins. Existing project websites, including [the BimContour BI website](https://bimcontour.github.io/bimcontour-bi/), remain linked from the relevant reviews.
 

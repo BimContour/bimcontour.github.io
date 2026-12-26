@@ -280,8 +280,9 @@ test('sitemap, robots.txt, canonical URLs and 404 are consistent', () => {
 
 test('generated pages do not reference retired repository names or leak build noise', () => {
   const stale = [
-    'BimContour/bimcontour-exporter',
-    'BimContour/bimcontour-viewer',
+    'BimContour/bim-viewer',
+    'BimContour/bi-platform',
+    'BimContour/revit-data-exporter',
     'BimContour/bimcontour-plugins',
     'BimContour/bim-contour',
   ];

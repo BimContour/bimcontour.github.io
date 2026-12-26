@@ -179,8 +179,8 @@ export const projects = [
         'The output is written to src\\BimContour.Export.Revit\\bin\\x64\\Release\\net48. Storage settings and Revit installation are covered in the repository README.',
       ),
     },
-    repo: 'https://github.com/BimContour/revit-data-exporter',
-    repoLabel: 'BimContour/revit-data-exporter',
+    repo: 'https://github.com/BimContour/bimcontour-exporter',
+    repoLabel: 'BimContour/bimcontour-exporter',
     related: ['bimcontour-storage', 'bimcontour-bi', 'bim-viewer'],
   },
   {
@@ -302,8 +302,8 @@ export const projects = [
         'The script assembles the application in generated/. Follow the product README for the remaining commands.',
       ),
     },
-    repo: 'https://github.com/BimContour/bi-platform',
-    repoLabel: 'BimContour/bi-platform',
+    repo: 'https://github.com/BimContour/bimcontour-bi-platform',
+    repoLabel: 'BimContour/bimcontour-bi-platform',
     related: ['bimcontour-bi', 'bim-viewer'],
   },
   {
@@ -591,8 +591,8 @@ export const projects = [
         'Open http://127.0.0.1:8789, enter the Storage address in the top bar, and choose a published model and version.',
       ),
     },
-    repo: 'https://github.com/BimContour/bim-viewer',
-    repoLabel: 'BimContour/bim-viewer',
+    repo: 'https://github.com/BimContour/bimcontour-viewer',
+    repoLabel: 'BimContour/bimcontour-viewer',
     related: ['bimcontour-storage', 'bimcontour-bi'],
   },
 ];
