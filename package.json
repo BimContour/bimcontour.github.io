@@ -17,6 +17,6 @@
   "license": "MIT",
   "dependencies": {
     "@mdi/js": "7.4.47",
-    "marked": "18.4.4"
+    "marked": "18.4.5"
   }
 }
